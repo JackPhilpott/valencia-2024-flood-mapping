@@ -1,0 +1,182 @@
+# Valencia 2024 flood mapping: every setting the scripts use.
+#
+# PRE-REGISTRATION. The Part 1 decision rules below (acquisition choice, speckle filter,
+# thresholds, masks, minimum patch size, the rice-field rule, the reference data and how they
+# are scored) were written into this file on 2026-11-27, before the validation was first run,
+# and were not changed after seeing validation results. Anything added later is marked
+# "added after validation" and does not change the detection.
+
+event:
+  name: "DANA flood of 29 October 2024, Valencia province"
+  onset_utc: "2024-10-29T14:30:00"   # event time given by Copernicus EMS activation EMSR773
+  timezone_note: "Local time on 29 October 2024 was UTC+1 (CET)"
+
+grid:
+  crs: "EPSG:25830"   # ETRS89 / UTM 30N, the CRS of Spanish national data (PNOA, Catastro)
+  cell_m: 10
+  tile_px: 2048       # Earth Engine computePixels tile size (int16: 8 MB a band uncompressed)
+  margin_m: 200       # extra ring around the study area so the speckle filter has neighbours
+
+study_area:
+  # Municipal boundaries from the IGN (Instituto Geografico Nacional) INSPIRE WFS, CC BY 4.0.
+  wfs: "https://www.ign.es/wfs-inspire/unidades-administrativas"
+  bbox_lat_lon: [39.0, -0.80, 39.65, -0.15]   # query box (lat/lon order, EPSG:4326); covers every listed municipality
+  simplify_m: 5
+  groups:
+    # L'Horta Sud: the 20 municipalities of the comarca (lower Rambla del Poyo and its plain).
+    horta_sud:
+      "46005": "Alaquàs"
+      "46007": "Albal"
+      "46015": "Alcàsser"
+      "46021": "Aldaia"
+      "46022": "Alfafar"
+      "46054": "Benetússer"
+      "46065": "Beniparrell"
+      "46094": "Catarroja"
+      "46102": "Quart de Poblet"
+      "46110": "Xirivella"
+      "46152": "Llocnou de la Corona"
+      "46159": "Manises"
+      "46165": "Massanassa"
+      "46169": "Mislata"
+      "46186": "Paiporta"
+      "46193": "Picanya"
+      "46194": "Picassent"
+      "46223": "Sedaví"
+      "46230": "Silla"
+      "46244": "Torrent"
+    # The 13 municipalities with land in the Albufera Natural Park (lake, rice fields, dune belt).
+    albufera_park:
+      "46250": "València"
+      "46022": "Alfafar"
+      "46223": "Sedaví"
+      "46165": "Massanassa"
+      "46094": "Catarroja"
+      "46007": "Albal"
+      "46065": "Beniparrell"
+      "46230": "Silla"
+      "46233": "Sollana"
+      "46235": "Sueca"
+      "46105": "Cullera"
+      "46029": "Algemesí"
+      "46008": "Albalat de la Ribera"
+    # The four municipalities the river Magro crosses on the coastal plain before joining the Júcar.
+    lower_magro:
+      "46085": "Carlet"
+      "46019": "l'Alcúdia"
+      "46139": "Guadassuar"
+      "46029": "Algemesí"
+
+sentinel1:
+  collection: "COPERNICUS/S1_GRD"   # GRD, thermal noise removed, calibrated, terrain corrected (Earth Engine)
+  platform: "A"                     # only Sentinel-1A was in orbit in 2024 (1B failed in Dec 2021, 1C launched Dec 2024)
+  mode: "IW"
+  polarisation: "VV"
+  search_days_before: 60            # acquisitions listed from 60 days before onset ...
+  search_days_after: 12             # ... to 12 days after, for every relative orbit that covers the area
+  map_within_hours: 72              # map the first post-event pass of each orbit if it is within 72 h of onset ...
+  min_coverage: 0.5                 # ... and covers at least half the study area; scored only where it has data.
+                                    # The earliest mapped pass is the primary map; any other is secondary.
+  baseline_count: 3                 # baseline = per-pixel median of the 3 last same-orbit passes before onset
+  speckle_window_px: 5              # 5 x 5 boxcar mean on linear backscatter, applied to every pass
+  scale: 100                        # stored as int16 dB x 100
+  nodata: -32768
+
+detection:
+  log_ratio_db_max: -3.0            # post minus baseline (dB) must be at or below -3 dB ...
+  post_db_max: -15.0                # ... and the post-event VV must be at or below -15 dB (dark, open water)
+  min_patch_px: 10                  # 8-connected patches smaller than 10 pixels (0.1 ha) are dropped
+  permanent_water_months_min: 10    # JRC GSW v1.4 seasonality: water 10+ months a year = permanent, masked
+  slope_deg_max: 5.0                # slope >= 5 degrees is masked (radar shadow/layover, no ponding) ...
+  slope_dem: "WWF/HydroSHEDS/03VFDEM"  # ... from the HydroSHEDS 3" void-filled DEM, as in the UN-SPIDER recommended
+                                    # practice. Changed before validation from SRTM 30 m: the first detection run
+                                    # showed SRTM (a surface model) marks 20% of built-up and 3% of paddy pixels as
+                                    # steep (buildings; noisy elevations over the flat paddies), against 3% and 0.1% here.
+
+strata:
+  built_up_worldcover: 50           # ESA WorldCover 2021 v200 class 50 (built-up)
+  rice_clc: 213                     # CORINE Land Cover 2018 class 213 (rice fields)
+
+rice_rule:
+  # The Albufera paddies are flooded on purpose in late autumn and winter. A paddy pixel counts as
+  # event flood only if it is detected in 2024 and NOT detected by the same method, same orbit, in
+  # either of the two 2023 passes that bracket the same calendar date. Paddy pixels detected in both
+  # years are reported as "seasonal water (also detected in 2023)" and left out of the event extent.
+  compare_year: 2023
+
+validation:
+  # Copernicus EMS rapid mapping, activation EMSR773. Only delineations NOT derived from Sentinel-1
+  # are used, because the first post-event Sentinel-1 pass is the image mapped here.
+  activation: "EMSR773"
+  api: "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR773"
+  products:
+    - name: "AOI01 Valencia province, Sentinel-2 part"
+      zip: "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI01/DEL_PRODUCT/EMSR773_AOI01_DEL_PRODUCT_v1.zip"
+      key: "aoi01_s2"
+      flooded_source_ids: [3]       # source table: 3 = Sentinel-2, 31 Oct 2024 10:51 UTC
+      footprint_source_ids: [3]     # scored only inside that image's footprint
+      excluded_source_ids: [4]      # 4 = Sentinel-1, 31 Oct 2024 18:02 UTC: the same pass as ours, so removed from scoring
+      image_time_utc: "2024-10-31T10:51:09"
+      sensor: "Sentinel-2 (10 m)"
+      # The 31 Oct Sentinel-2 scene was 36-47% cloudy over the study area, and CEMS filled cloudy parts
+      # from Sentinel-1. So this reference is scored only on pixels clear in that scene (Cloud Score+).
+      clear_mask: {date: "2024-10-31", cs_cdf_min: 0.6}
+    - name: "AOI03 Horta Sud"
+      zip: "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI03/DEL_PRODUCT/EMSR773_AOI03_DEL_PRODUCT_v1.zip"
+      key: "aoi03_vhr"
+      flooded_source_ids: [2, 3]    # GeoEye-1 and WorldView-2, 31 Oct 2024 10:22 UTC
+      footprint_source_ids: [2, 3]
+      excluded_source_ids: []
+      image_time_utc: "2024-10-31T10:22:16"
+      sensor: "GeoEye-1 / WorldView-2 (0.5-2 m)"
+    - name: "AOI04 Algemesí"
+      zip: "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI04/DEL_PRODUCT/EMSR773_AOI04_DEL_PRODUCT_v1.zip"
+      key: "aoi04_vhr"
+      flooded_source_ids: [2]       # GeoEye-1, 31 Oct 2024 10:22 UTC
+      footprint_source_ids: [2]
+      excluded_source_ids: []
+      image_time_utc: "2024-10-31T10:22:16"
+      sensor: "GeoEye-1 (2 m)"
+  # Reference positives are CEMS "Flooded area" polygons (standing water at image time). "Flood trace"
+  # polygons (water gone, mud and debris left) are not positives; detections inside them are counted
+  # and reported separately. A pixel is in a polygon when its centre is. "Not Analysed" areas are
+  # left out. Scores are by stratum: built-up, rice paddies, other non-urban; headline = outside built-up.
+  headline_strata: ["rice", "other"]
+
+phase2:
+  # Written on 2026-11-27 before any building data were downloaded or the model was run.
+  box_m: 1200                  # the area is the 1.2 x 1.2 km window (1.44 km2), on a 100 m lattice, fully inside
+  box_step_m: 100              # the study area, that maximises min(share detected as flood, share WorldCover built-up)
+  pnoa_wms: "https://www.ign.es/wms-inspire/pnoa-ma"
+  pnoa_layer: "OI.OrthoimageCoverage"
+  pnoa_res_m: 0.25             # downloaded at 25 cm
+  model_res_m: 0.6             # resampled (area mean) to 60 cm for the model: its authors' training example is NAIP RGB
+  model:
+    repo: "giswqs/geoai"       # Hugging Face, MIT licence
+    file: "building_footprints_usa.pth"   # torchvision Mask R-CNN ResNet-50-FPN, 2 classes, RGB
+    confidence: 0.5            # the package defaults, unchanged
+    mask_threshold: 0.5
+    min_area_px: 100
+    nms_iou: 0.5
+    chip_px: 512
+    overlap: 0.25
+  catastro_wfs: "https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx"
+  match_iou: 0.5               # a model polygon matches a Catastro building one-to-one if IoU >= 0.5
+  min_piece_m2: 10             # both sets are clipped to the box; clipped pieces under 10 m2 are dropped
+  exposure_buffer_m: 10        # a building counts as in the flood extent if it lies within 10 m (one radar pixel) of it
+
+web:
+  radar_res_m: 25              # Web Mercator metres (about 19 m on the ground at 39.3 N)
+  flood_simplify_m: 10
+  cems_simplify_m: 5
+  repo_url: "https://github.com/JackPhilpott/valencia-2024-flood-mapping"
+  screenshot_view: "#11/39.34/-0.355/50"   # zoom/lat/lon/swipe % for the README screenshot
+
+figure:
+  zoom_lonlat: [-0.455, 39.375, -0.345, 39.445]   # west, south, east, north
+  zoom_label: "Paiporta and Picanya to the Albufera"
+
+paths:
+  cache: "cache"
+  data: "data"
+  outputs: "outputs"

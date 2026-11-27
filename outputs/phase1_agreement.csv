@@ -1,0 +1,25 @@
+orbit,s1_post_utc,reference,stratum,ref_flooded_ha,detected_ha,tp_ha,recall,precision,trace_ha,detected_in_trace_ha
+103,2024-10-31 18:02,"AOI01 Valencia province, Sentinel-2 part",outside built-up,10207.68,4942.23,4909.15,0.481,0.993,8510.35,8.58
+103,2024-10-31 18:02,"AOI01 Valencia province, Sentinel-2 part",rice paddies,9312.83,4789.82,4780.38,0.513,0.998,538.13,2.73
+103,2024-10-31 18:02,"AOI01 Valencia province, Sentinel-2 part",other non-urban,894.85,152.41,128.77,0.144,0.845,7972.22,5.85
+103,2024-10-31 18:02,"AOI01 Valencia province, Sentinel-2 part",built-up,66.97,14.87,12.44,0.186,0.837,2464.81,0.38
+103,2024-10-31 18:02,AOI03 Horta Sud,outside built-up,51.74,45.09,6.25,0.121,0.139,1234.4,2.05
+103,2024-10-31 18:02,AOI03 Horta Sud,rice paddies,14.38,5.19,5.06,0.352,0.975,8.32,0.13
+103,2024-10-31 18:02,AOI03 Horta Sud,other non-urban,37.36,39.9,1.19,0.032,0.03,1226.08,1.92
+103,2024-10-31 18:02,AOI03 Horta Sud,built-up,5.75,2.73,0.0,0.0,0.0,443.79,0.01
+103,2024-10-31 18:02,AOI04 Algemesí,outside built-up,434.29,37.3,34.45,0.079,0.924,267.37,0.36
+103,2024-10-31 18:02,AOI04 Algemesí,rice paddies,0.76,0.27,0.27,0.355,1.0,0.0,0.0
+103,2024-10-31 18:02,AOI04 Algemesí,other non-urban,433.53,37.03,34.18,0.079,0.923,267.37,0.36
+103,2024-10-31 18:02,AOI04 Algemesí,built-up,4.85,0.0,0.0,0.0,,232.56,0.0
+110,2024-11-01 06:02,"AOI01 Valencia province, Sentinel-2 part",outside built-up,10200.18,4269.38,4233.97,0.415,0.992,8509.79,19.29
+110,2024-11-01 06:02,"AOI01 Valencia province, Sentinel-2 part",rice paddies,9306.43,4111.24,4102.16,0.441,0.998,537.8,5.65
+110,2024-11-01 06:02,"AOI01 Valencia province, Sentinel-2 part",other non-urban,893.75,158.14,131.81,0.147,0.834,7971.99,13.64
+110,2024-11-01 06:02,"AOI01 Valencia province, Sentinel-2 part",built-up,66.97,14.55,10.84,0.162,0.745,2464.81,2.1
+110,2024-11-01 06:02,AOI03 Horta Sud,outside built-up,51.74,72.28,4.64,0.09,0.064,1234.39,4.51
+110,2024-11-01 06:02,AOI03 Horta Sud,rice paddies,14.38,3.69,3.51,0.244,0.951,8.32,0.15
+110,2024-11-01 06:02,AOI03 Horta Sud,other non-urban,37.36,68.59,1.13,0.03,0.016,1226.07,4.36
+110,2024-11-01 06:02,AOI03 Horta Sud,built-up,5.75,5.37,0.0,0.0,0.0,443.79,0.19
+110,2024-11-01 06:02,AOI04 Algemesí,outside built-up,434.29,37.11,35.09,0.081,0.946,267.37,0.35
+110,2024-11-01 06:02,AOI04 Algemesí,rice paddies,0.76,0.0,0.0,0.0,,0.0,0.0
+110,2024-11-01 06:02,AOI04 Algemesí,other non-urban,433.53,37.11,35.09,0.081,0.946,267.37,0.35
+110,2024-11-01 06:02,AOI04 Algemesí,built-up,4.85,0.0,0.0,0.0,,232.56,0.0

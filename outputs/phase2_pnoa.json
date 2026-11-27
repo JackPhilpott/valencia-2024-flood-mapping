@@ -1,0 +1,5 @@
+{
+  "flight_year_month": "2024-06",
+  "wms": "https://www.ign.es/wms-inspire/pnoa-ma",
+  "layer": "OI.OrthoimageCoverage"
+}

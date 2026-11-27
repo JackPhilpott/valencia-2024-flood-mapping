@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valencia floods, 29 October 2024: Sentinel-1 flood extent</title>
+<!-- Leaflet 1.9.4 (BSD-2-Clause, (c) 2010-2023 Volodymyr Agafonkin, (c) 2010-2011 CloudMade), inlined. -->
+<style>/*LEAFLET_CSS*/</style>
+<style>
+  :root {
+    --text: #191919; --text-2: #555; --surface: #ffffff; --line: #d9d9d9;
+    --flood: #257de0; --flood-paddy: #00b894; --seasonal: #f47230; --match: #00b894; --nomatch: #ec4647;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); }
+  #map { position: absolute; inset: 0; background: #e9ecef; }
+  .panel { background: var(--surface); border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  #caption { position: absolute; top: 10px; left: 54px; z-index: 1000; max-width: 360px; padding: 10px 12px; }
+  #caption h1 { font-size: 15px; margin: 0 0 4px; }
+  #caption p { margin: 4px 0; color: var(--text-2); font-size: 12.5px; }
+  #caption details { font-size: 11.5px; color: var(--text-2); margin-top: 6px; }
+  #caption summary { cursor: pointer; color: var(--text); }
+  #caption a { color: #1a5fb4; }
+  .legend { padding: 8px 10px; font-size: 12px; line-height: 1.5; }
+  .legend .row { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 14px; height: 10px; border-radius: 2px; flex: none; }
+  .legend .ln { width: 14px; height: 0; border-top: 2px solid #111; outline: 1px solid #fff; flex: none; }
+  .legend .bx { width: 12px; height: 8px; border: 2px solid; flex: none; background: transparent; }
+  .legend .grad { width: 100px; height: 8px; background: linear-gradient(90deg, #000, #fff); border: 1px solid #999; }
+  .legend small { color: var(--text-2); }
+  #swipe { position: absolute; left: 0; top: 50%; width: 100%; height: 34px; margin: -17px 0 0 0; padding: 0; z-index: 900;
+           background: transparent; -webkit-appearance: none; appearance: none; pointer-events: none; outline: none; }
+  #swipe::-webkit-slider-runnable-track { height: 34px; background: transparent; }
+  #swipe::-moz-range-track { height: 34px; background: transparent; }
+  #swipe::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; pointer-events: auto; width: 34px; height: 34px;
+           border-radius: 50%; background: #fff; border: 2px solid #191919; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: ew-resize; }
+  #swipe::-moz-range-thumb { box-sizing: border-box; pointer-events: auto; width: 34px; height: 34px; border-radius: 50%;
+           background: #fff; border: 2px solid #191919; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: ew-resize; }
+  #swipe:focus-visible::-webkit-slider-thumb { outline: 3px solid #1a5fb4; }
+  #divider { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,.6);
+             z-index: 899; pointer-events: none; }
+  .tag { position: absolute; bottom: 34px; z-index: 899; padding: 3px 7px; font-size: 12px; pointer-events: none; }
+  #tag-before { transform: translateX(calc(-100% - 8px)); }
+  #tag-after { transform: translateX(8px); }
+  .leaflet-container img.radar { image-rendering: pixelated; }
+  @media (max-width: 640px) { #caption { max-width: calc(100% - 120px); } #caption .long { display: none; } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<input id="swipe" type="range" min="0" max="100" value="58" step="0.1" aria-label="Swipe between radar before and after the flood">
+<div id="divider"></div>
+<div id="tag-before" class="tag panel">Before</div>
+<div id="tag-after" class="tag panel">After</div>
+<div id="caption" class="panel">
+  <h1>Valencia floods, 29 October 2024</h1>
+  <p>Drag the handle to compare Sentinel-1 radar <b>before</b> (left: median of /*BEFORE_DATES*/) and <b>after</b>
+     (right: /*AFTER_TIME*/, /*AFTER_HOURS*/ h after the event began, with the flood extent detected in it).
+     Open water is smooth and shows dark.</p>
+  <p class="long">Coloured areas are the flood extent detected at that moment, not damage. By then much of the urban
+     flooding had drained, and radar cannot see water among buildings, so towns such as Paiporta show little.
+     Scores against Copernicus EMS and the method are in the <a href="/*REPO_URL*/" target="_blank" rel="noopener">repository</a>.</p>
+  <details><summary>Credits</summary>/*CREDITS_HTML*/</details>
+</div>
+<script>/*LEAFLET_JS*/</script>
+<script>
+const DATA = /*DATA_JSON*/;
+
+const map = L.map("map", { minZoom: 9, maxZoom: 17 });
+// Optional start view in the URL hash: #zoom/lat/lon/swipe-percent, e.g. #12/39.36/-0.38/55
+const hash = location.hash.slice(1).split("/").map(Number);
+if (hash.length >= 3 && hash.slice(0, 3).every(Number.isFinite)) {
+  map.setView([hash[1], hash[2]], hash[0]);
+} else {
+  map.fitBounds(DATA.studyBounds, { padding: [10, 10] });
+}
+map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+
+const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+}).addTo(map);
+const noBase = L.layerGroup();
+
+// The two radar images sit in their own panes, clipped either side of the swipe handle.
+map.createPane("before").style.zIndex = 250;
+map.createPane("after").style.zIndex = 251;
+const before = L.imageOverlay(DATA.radar.before, DATA.radar.bounds, { pane: "before", className: "radar", attribution: DATA.attribution.radar });
+const after = L.imageOverlay(DATA.radar.after, DATA.radar.bounds, { pane: "after", className: "radar" });
+const radar = L.layerGroup([before, after]).addTo(map);
+
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const colour = { flood: css("--flood"), flood_paddy: css("--flood-paddy"), seasonal: css("--seasonal") };
+// The flood extent belongs to the post-event pass, so it is drawn in the "after" pane and clipped with it.
+const afterRenderer = L.svg({ pane: "after" });
+const flood = L.geoJSON(DATA.flood, {
+  pane: "after", renderer: afterRenderer,
+  filter: (f) => f.properties.class !== "seasonal",
+  style: (f) => ({ stroke: false, fillOpacity: 0.65, fillColor: colour[f.properties.class] }),
+  attribution: DATA.attribution.masks,
+}).addTo(map);
+const seasonal = L.geoJSON(DATA.flood, {
+  pane: "after", renderer: afterRenderer,
+  filter: (f) => f.properties.class === "seasonal",
+  style: () => ({ stroke: false, fillOpacity: 0.65, fillColor: colour.seasonal }),
+});
+const cems = L.layerGroup([
+  L.geoJSON(DATA.cems, { style: { color: "#ffffff", weight: 3, opacity: 0.9, fill: false } }),
+  L.geoJSON(DATA.cems, { style: { color: "#111111", weight: 1.2, opacity: 1, fill: false }, attribution: DATA.attribution.cems }),
+]).addTo(map);
+const buildings = L.layerGroup([
+  L.geoJSON(DATA.box, { style: { color: "#111", weight: 1.5, dashArray: "5 4", fill: false } }),
+  L.geoJSON(DATA.buildings, {
+    style: (f) => ({ color: f.properties.matched ? css("--match") : css("--nomatch"), weight: 2, fillOpacity: 0.15 }),
+    attribution: DATA.attribution.buildings,
+  }).bindTooltip((l) => l.feature.properties.matched ? "Model building, matches a Catastro footprint" : "Model building, no Catastro match"),
+]).addTo(map);
+const area = L.geoJSON(DATA.area, { style: { color: "#555", weight: 1, fill: false, dashArray: "2 3" }, attribution: DATA.attribution.area }).addTo(map);
+
+L.control.layers(
+  { "OpenStreetMap": osm, "No basemap": noBase },
+  {
+    "Sentinel-1 radar, before | after": radar,
+    "Flood extent (Sentinel-1)": flood,
+    "Paddy water also seen in 2023 (left out)": seasonal,
+    "Copernicus EMS 'Flooded area', 31 Oct": cems,
+    "Buildings found by the model (Sollana box)": buildings,
+    "Study area": area,
+  },
+  { collapsed: window.innerWidth < 900 }
+).addTo(map);
+
+const legend = L.control({ position: "bottomright" });
+legend.onAdd = () => {
+  const d = L.DomUtil.create("div", "panel legend");
+  d.innerHTML = `
+    <div class="row"><span class="sw" style="background:${colour.flood}"></span>Flood extent, outside rice paddies</div>
+    <div class="row"><span class="sw" style="background:${colour.flood_paddy}"></span>Flood extent in rice paddies</div>
+    <div class="row"><span class="sw" style="background:${colour.seasonal}"></span>Paddy water also seen in 2023 (seasonal)</div>
+    <div class="row"><span class="ln"></span>Copernicus EMS 'Flooded area' (optical, 31 Oct)</div>
+    <div class="row"><span class="bx" style="border-color:${css("--match")}"></span>Model building, matches Catastro</div>
+    <div class="row"><span class="bx" style="border-color:${css("--nomatch")}"></span>Model building, no match</div>
+    <div class="row"><span class="grad"></span><small>radar VV, /*VMIN*/ to /*VMAX*/ dB</small></div>`;
+  return d;
+};
+legend.addTo(map);
+L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
+
+// Swipe: clip the two panes at the handle, in layer-point coordinates (as leaflet-side-by-side does).
+const range = document.getElementById("swipe");
+if (hash.length >= 4 && Number.isFinite(hash[3])) range.value = Math.min(100, Math.max(0, hash[3]));
+const divider = document.getElementById("divider");
+const tagBefore = document.getElementById("tag-before");
+const tagAfter = document.getElementById("tag-after");
+for (const ev of ["mousedown", "touchstart", "pointerdown", "dblclick", "wheel"]) {
+  range.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+}
+function clip() {
+  const show = map.hasLayer(radar) || map.hasLayer(flood) || map.hasLayer(seasonal);
+  for (const el of [range, divider, tagBefore, tagAfter]) el.style.display = show ? "" : "none";
+  if (!show) return;
+  const nw = map.containerPointToLayerPoint([0, 0]);
+  const se = map.containerPointToLayerPoint(map.getSize());
+  const THUMB = 34;  // the handle travels from THUMB/2 to width - THUMB/2
+  const px = THUMB / 2 + (map.getSize().x - THUMB) * (range.value / 100);
+  const x = nw.x + px;
+  map.getPane("before").style.clip = `rect(${nw.y}px, ${x}px, ${se.y}px, ${nw.x}px)`;
+  map.getPane("after").style.clip = `rect(${nw.y}px, ${se.x}px, ${se.y}px, ${x}px)`;
+  divider.style.left = px + "px";
+  tagBefore.style.left = px + "px";
+  tagAfter.style.left = px + "px";
+}
+range.addEventListener("input", clip);
+map.on("move zoom resize overlayadd overlayremove", clip);
+clip();
+</script>
+</body>
+</html>

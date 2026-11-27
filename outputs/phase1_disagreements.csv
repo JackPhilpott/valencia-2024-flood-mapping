@@ -1,0 +1,98 @@
+reference,kind,reason,land_cover,pixels,ha,median_post_db,median_delta_db
+"AOI01 Valencia province, Sentinel-2 part",miss,removed by the 2023 rice rule,rice fields (213),230690,2306.9,-19.75,-9.3100004196167
+"AOI01 Valencia province, Sentinel-2 part",miss,"dark after, but already dark before (no drop)",fruit trees and citrus (222),909,9.09,-15.630000114440918,-1.880000114440918
+"AOI01 Valencia province, Sentinel-2 part",miss,"dark after, but already dark before (no drop)",other agriculture (2xx),661,6.61,-15.979999542236328,-1.4400005340576172
+"AOI01 Valencia province, Sentinel-2 part",miss,"dark after, but already dark before (no drop)","other natural, wetland, water (3xx-5xx)",1225,12.25,-16.329999923706055,-0.619999885559082
+"AOI01 Valencia province, Sentinel-2 part",miss,"dark after, but already dark before (no drop)",rice fields (213),5813,58.13,-17.43000030517578,-2.1800003051757812
+"AOI01 Valencia province, Sentinel-2 part",miss,"dark after, but already dark before (no drop)","urban, industrial, transport (1xx)",971,9.71,-15.880000114440918,-0.6399993896484375
+"AOI01 Valencia province, Sentinel-2 part",miss,"dark after, but already dark before (no drop)",water courses (511),110,1.1,-16.104999542236328,-1.5450000762939453
+"AOI01 Valencia province, Sentinel-2 part",miss,"dropped, but not dark enough",fruit trees and citrus (222),1029,10.29,-13.859999656677246,-3.6499996185302734
+"AOI01 Valencia province, Sentinel-2 part",miss,"dropped, but not dark enough",other agriculture (2xx),873,8.73,-13.949999809265137,-3.9099998474121094
+"AOI01 Valencia province, Sentinel-2 part",miss,"dropped, but not dark enough","other natural, wetland, water (3xx-5xx)",2090,20.9,-13.8100004196167,-3.859999656677246
+"AOI01 Valencia province, Sentinel-2 part",miss,"dropped, but not dark enough",rice fields (213),54572,545.72,-13.880000114440918,-4.280000686645508
+"AOI01 Valencia province, Sentinel-2 part",miss,"dropped, but not dark enough","urban, industrial, transport (1xx)",761,7.61,-13.539999961853027,-4.029999732971191
+"AOI01 Valencia province, Sentinel-2 part",miss,"dropped, but not dark enough",water courses (511),3277,32.77,-13.75,-5.510000228881836
+"AOI01 Valencia province, Sentinel-2 part",miss,brighter after the event (delta > 0 dB),fruit trees and citrus (222),26100,261.0,-9.859999656677246,1.4499998092651367
+"AOI01 Valencia province, Sentinel-2 part",miss,brighter after the event (delta > 0 dB),other agriculture (2xx),5337,53.37,-9.979999542236328,1.6899995803833008
+"AOI01 Valencia province, Sentinel-2 part",miss,brighter after the event (delta > 0 dB),"other natural, wetland, water (3xx-5xx)",3721,37.21,-9.899999618530273,1.0200004577636719
+"AOI01 Valencia province, Sentinel-2 part",miss,brighter after the event (delta > 0 dB),rice fields (213),88894,888.94,-7.880000114440918,1.7200002670288086
+"AOI01 Valencia province, Sentinel-2 part",miss,brighter after the event (delta > 0 dB),"urban, industrial, transport (1xx)",3249,32.49,-9.319999694824219,1.8299994468688965
+"AOI01 Valencia province, Sentinel-2 part",miss,brighter after the event (delta > 0 dB),water courses (511),567,5.67,-9.569999694824219,1.5200004577636719
+"AOI01 Valencia province, Sentinel-2 part",miss,"slightly darker, neither rule met",fruit trees and citrus (222),12183,121.83,-12.079999923706055,-0.8399991989135742
+"AOI01 Valencia province, Sentinel-2 part",miss,"slightly darker, neither rule met",other agriculture (2xx),3984,39.84,-12.260000228881836,-1.119999885559082
+"AOI01 Valencia province, Sentinel-2 part",miss,"slightly darker, neither rule met","other natural, wetland, water (3xx-5xx)",5699,56.99,-12.119999885559082,-1.4099998474121094
+"AOI01 Valencia province, Sentinel-2 part",miss,"slightly darker, neither rule met",rice fields (213),72864,728.64,-11.029999732971191,-1.4099998474121094
+"AOI01 Valencia province, Sentinel-2 part",miss,"slightly darker, neither rule met","urban, industrial, transport (1xx)",2300,23.0,-11.989999771118164,-1.2899999618530273
+"AOI01 Valencia province, Sentinel-2 part",miss,"slightly darker, neither rule met",water courses (511),1266,12.66,-12.055000305175781,-1.7350001335144043
+"AOI01 Valencia province, Sentinel-2 part",miss,"both rules met, dropped as a small patch",fruit trees and citrus (222),80,0.8,-15.380000114440918,-3.6000003814697266
+"AOI01 Valencia province, Sentinel-2 part",miss,"both rules met, dropped as a small patch",other agriculture (2xx),71,0.71,-15.760000228881836,-3.859999656677246
+"AOI01 Valencia province, Sentinel-2 part",miss,"both rules met, dropped as a small patch","other natural, wetland, water (3xx-5xx)",87,0.87,-15.670000076293945,-3.8000001907348633
+"AOI01 Valencia province, Sentinel-2 part",miss,"both rules met, dropped as a small patch",rice fields (213),412,4.12,-15.1899995803833,-4.75
+"AOI01 Valencia province, Sentinel-2 part",miss,"both rules met, dropped as a small patch","urban, industrial, transport (1xx)",15,0.15,-15.859999656677246,-3.1499996185302734
+"AOI01 Valencia province, Sentinel-2 part",miss,"both rules met, dropped as a small patch",water courses (511),43,0.43,-15.119999885559082,-7.039999961853027
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference dry,fruit trees and citrus (222),46,0.46,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference flood trace,fruit trees and citrus (222),68,0.68,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference dry,other agriculture (2xx),118,1.18,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference flood trace,other agriculture (2xx),100,1.0,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference dry,"other natural, wetland, water (3xx-5xx)",1304,13.04,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference flood trace,"other natural, wetland, water (3xx-5xx)",110,1.1,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference dry,rice fields (213),671,6.71,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference flood trace,rice fields (213),273,2.73,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference dry,"urban, industrial, transport (1xx)",229,2.29,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference flood trace,"urban, industrial, transport (1xx)",87,0.87,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference dry,water courses (511),82,0.82,,
+"AOI01 Valencia province, Sentinel-2 part",false alarm,reference flood trace,water courses (511),220,2.2,,
+AOI03 Horta Sud,miss,"dark after, but already dark before (no drop)",fruit trees and citrus (222),30,0.3,-15.545000076293945,-1.684999942779541
+AOI03 Horta Sud,miss,"dark after, but already dark before (no drop)",other agriculture (2xx),25,0.25,-15.300000190734863,-1.7300004959106445
+AOI03 Horta Sud,miss,"dark after, but already dark before (no drop)","urban, industrial, transport (1xx)",19,0.19,-15.369999885559082,-1.8299999237060547
+AOI03 Horta Sud,miss,"dropped, but not dark enough",fruit trees and citrus (222),21,0.21,-12.640000343322754,-3.6599998474121094
+AOI03 Horta Sud,miss,"dropped, but not dark enough",other agriculture (2xx),99,0.99,-12.539999961853027,-3.859999656677246
+AOI03 Horta Sud,miss,"dropped, but not dark enough","other natural, wetland, water (3xx-5xx)",1,0.01,-9.6899995803833,-5.2099995613098145
+AOI03 Horta Sud,miss,"dropped, but not dark enough",rice fields (213),374,3.74,-13.640000343322754,-4.255000114440918
+AOI03 Horta Sud,miss,"dropped, but not dark enough","urban, industrial, transport (1xx)",25,0.25,-10.979999542236328,-3.9200000762939453
+AOI03 Horta Sud,miss,brighter after the event (delta > 0 dB),fruit trees and citrus (222),367,3.67,-11.029999732971191,1.6500005722045898
+AOI03 Horta Sud,miss,brighter after the event (delta > 0 dB),other agriculture (2xx),1225,12.25,-10.170000076293945,1.6700000762939453
+AOI03 Horta Sud,miss,brighter after the event (delta > 0 dB),"other natural, wetland, water (3xx-5xx)",210,2.1,-8.390000343322754,2.260000228881836
+AOI03 Horta Sud,miss,brighter after the event (delta > 0 dB),rice fields (213),174,1.74,-8.494999885559082,1.1150002479553223
+AOI03 Horta Sud,miss,brighter after the event (delta > 0 dB),"urban, industrial, transport (1xx)",549,5.49,-9.510000228881836,1.4600000381469727
+AOI03 Horta Sud,miss,"slightly darker, neither rule met",fruit trees and citrus (222),168,1.68,-12.639999389648438,-0.755000114440918
+AOI03 Horta Sud,miss,"slightly darker, neither rule met",other agriculture (2xx),579,5.79,-11.84000015258789,-0.9200000762939453
+AOI03 Horta Sud,miss,"slightly darker, neither rule met","other natural, wetland, water (3xx-5xx)",39,0.39,-11.289999961853027,-0.5900001525878906
+AOI03 Horta Sud,miss,"slightly darker, neither rule met",rice fields (213),383,3.83,-11.25,-1.8100004196166992
+AOI03 Horta Sud,miss,"slightly darker, neither rule met","urban, industrial, transport (1xx)",247,2.47,-11.489999771118164,-0.7000007629394531
+AOI03 Horta Sud,miss,"both rules met, dropped as a small patch",fruit trees and citrus (222),3,0.03,-17.40999984741211,-3.3899993896484375
+AOI03 Horta Sud,miss,"both rules met, dropped as a small patch",other agriculture (2xx),10,0.1,-15.869999885559082,-4.119998931884766
+AOI03 Horta Sud,miss,"both rules met, dropped as a small patch",rice fields (213),1,0.01,-15.0,-5.229999542236328
+AOI03 Horta Sud,false alarm,reference dry,fruit trees and citrus (222),33,0.33,,
+AOI03 Horta Sud,false alarm,reference flood trace,fruit trees and citrus (222),28,0.28,,
+AOI03 Horta Sud,false alarm,reference dry,other agriculture (2xx),295,2.95,,
+AOI03 Horta Sud,false alarm,reference flood trace,other agriculture (2xx),48,0.48,,
+AOI03 Horta Sud,false alarm,reference flood trace,rice fields (213),13,0.13,,
+AOI03 Horta Sud,false alarm,reference dry,"urban, industrial, transport (1xx)",325,3.25,,
+AOI03 Horta Sud,false alarm,reference flood trace,"urban, industrial, transport (1xx)",17,0.17,,
+AOI03 Horta Sud,false alarm,reference dry,water courses (511),3026,30.26,,
+AOI03 Horta Sud,false alarm,reference flood trace,water courses (511),99,0.99,,
+AOI04 Algemesí,miss,"dark after, but already dark before (no drop)",fruit trees and citrus (222),667,6.67,-15.800000190734863,-1.8299999237060547
+AOI04 Algemesí,miss,"dark after, but already dark before (no drop)","other natural, wetland, water (3xx-5xx)",53,0.53,-15.380000114440918,-1.9600000381469727
+AOI04 Algemesí,miss,"dark after, but already dark before (no drop)","urban, industrial, transport (1xx)",237,2.37,-15.930000305175781,-1.3600006103515625
+AOI04 Algemesí,miss,"dropped, but not dark enough",fruit trees and citrus (222),963,9.63,-13.649999618530273,-3.690000534057617
+AOI04 Algemesí,miss,"dropped, but not dark enough","other natural, wetland, water (3xx-5xx)",1486,14.86,-13.184999465942383,-4.170000076293945
+AOI04 Algemesí,miss,"dropped, but not dark enough",rice fields (213),22,0.22,-14.03499984741211,-4.735000133514404
+AOI04 Algemesí,miss,"dropped, but not dark enough","urban, industrial, transport (1xx)",281,2.81,-13.010000228881836,-3.9600000381469727
+AOI04 Algemesí,miss,brighter after the event (delta > 0 dB),fruit trees and citrus (222),17542,175.42,-9.8100004196167,1.4499998092651367
+AOI04 Algemesí,miss,brighter after the event (delta > 0 dB),other agriculture (2xx),673,6.73,-8.75,1.3600006103515625
+AOI04 Algemesí,miss,brighter after the event (delta > 0 dB),"other natural, wetland, water (3xx-5xx)",3400,34.0,-9.520000457763672,1.4099998474121094
+AOI04 Algemesí,miss,brighter after the event (delta > 0 dB),rice fields (213),9,0.09,-9.539999961853027,0.6900005340576172
+AOI04 Algemesí,miss,brighter after the event (delta > 0 dB),"urban, industrial, transport (1xx)",2096,20.96,-9.579999923706055,2.0399999618530273
+AOI04 Algemesí,miss,"slightly darker, neither rule met",fruit trees and citrus (222),8129,81.29,-11.859999656677246,-0.8399991989135742
+AOI04 Algemesí,miss,"slightly darker, neither rule met",other agriculture (2xx),170,1.7,-9.835000038146973,-0.4049999713897705
+AOI04 Algemesí,miss,"slightly darker, neither rule met","other natural, wetland, water (3xx-5xx)",3051,30.51,-11.34000015258789,-1.3199996948242188
+AOI04 Algemesí,miss,"slightly darker, neither rule met",rice fields (213),18,0.18,-11.674999237060547,-2.0300002098083496
+AOI04 Algemesí,miss,"slightly darker, neither rule met","urban, industrial, transport (1xx)",1036,10.36,-11.774999618530273,-1.0900001525878906
+AOI04 Algemesí,miss,"both rules met, dropped as a small patch",fruit trees and citrus (222),82,0.82,-15.449999809265137,-3.905000686645508
+AOI04 Algemesí,miss,"both rules met, dropped as a small patch","other natural, wetland, water (3xx-5xx)",52,0.52,-15.469999313354492,-5.065000057220459
+AOI04 Algemesí,miss,"both rules met, dropped as a small patch","urban, industrial, transport (1xx)",17,0.17,-15.760000228881836,-3.75
+AOI04 Algemesí,false alarm,reference dry,fruit trees and citrus (222),112,1.12,,
+AOI04 Algemesí,false alarm,reference flood trace,fruit trees and citrus (222),33,0.33,,
+AOI04 Algemesí,false alarm,reference dry,"urban, industrial, transport (1xx)",137,1.37,,
+AOI04 Algemesí,false alarm,reference flood trace,"urban, industrial, transport (1xx)",3,0.03,,

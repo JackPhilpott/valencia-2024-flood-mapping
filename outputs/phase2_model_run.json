@@ -1,0 +1,15 @@
+{
+  "weights": {
+    "repo": "giswqs/geoai",
+    "file": "building_footprints_usa.pth",
+    "confidence": 0.5,
+    "mask_threshold": 0.5,
+    "min_area_px": 100,
+    "nms_iou": 0.5,
+    "chip_px": 512,
+    "overlap": 0.25
+  },
+  "sha256": "3aea5d0da7803be31ff4e2e1e5ac747f15cab2a13d6bb1a9319b6a6ba8bc7bca",
+  "buildings": 33,
+  "cpu_seconds": 63.0
+}

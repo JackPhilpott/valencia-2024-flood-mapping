@@ -1,0 +1,12 @@
+{
+  "rules_hash": "8b8a15aa117a69ad39dc2dd25e207ad1923e5edde49561c43b44a96444968f8f",
+  "sections": [
+    "sentinel1",
+    "detection",
+    "strata",
+    "rice_rule",
+    "validation"
+  ],
+  "recorded_utc": "2026-11-27T19:18:20Z",
+  "note": "SHA-256 of the config sections that hold the Phase 1 decision rules, recorded before validation ran."
+}

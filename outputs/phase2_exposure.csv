@@ -1,0 +1,13 @@
+source,rule,buildings,in_flood_extent,footprint_m2_in_extent_buildings
+Catastro,touches the flood extent,190,0,0.0
+Catastro,within 10 m,190,0,0.0
+model,touches the flood extent,33,0,0.0
+model,within 10 m,33,0,0.0
+Catastro,"within 25 m (descriptive, added after the result)",190,5,1229.0
+Catastro,"within 50 m (descriptive, added after the result)",190,10,2697.0
+Catastro,"within 100 m (descriptive, added after the result)",190,13,4797.4
+Catastro,"within 250 m (descriptive, added after the result)",190,45,39185.9
+model,"within 25 m (descriptive, added after the result)",33,0,0.0
+model,"within 50 m (descriptive, added after the result)",33,4,1144.8
+model,"within 100 m (descriptive, added after the result)",33,6,1864.4
+model,"within 250 m (descriptive, added after the result)",33,14,3649.0

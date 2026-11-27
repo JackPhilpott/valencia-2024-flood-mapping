@@ -1,0 +1,49 @@
+{
+  "summary": {
+    "box_bounds_epsg25830": [
+      725510,
+      4349460,
+      726710,
+      4350660
+    ],
+    "catastro_buildings": 190,
+    "model_buildings": 33,
+    "matches_iou_ge": 0.5,
+    "matched": 11,
+    "object_precision": 0.3333333333333333,
+    "object_recall": 0.05789473684210526,
+    "object_f1": 0.09865470852017937,
+    "pixel_iou": 0.05234128106989143,
+    "pixel_precision": 0.5856819090787895,
+    "pixel_recall": 0.05435383066948177,
+    "catastro_footprint_m2": 101032.4375,
+    "model_footprint_m2": 9376.25,
+    "median_iou_of_matches": 0.5765713882668798,
+    "detected_flood_ha_in_box": 45.61,
+    "flood_pass_utc": "2024-10-31T18:02:56"
+  },
+  "errors": {
+    "catastro_missed": 179,
+    "catastro_missed_under_100m2": 44,
+    "catastro_missed_with_no_model_overlap": 157,
+    "catastro_matched_median_m2": 337.4154999987116,
+    "catastro_missed_median_m2": 148.20820000287674,
+    "model_unmatched": 22,
+    "model_unmatched_touching_2plus_catastro": 2,
+    "model_unmatched_with_no_catastro_overlap": 6,
+    "catastro_by_use": {
+      "1_residential": 116,
+      "3_industrial": 64,
+      "2_agriculture": 5,
+      "4_3_publicServices": 3,
+      "4_2_retail": 2
+    },
+    "catastro_recall_by_use": {
+      "1_residential": 0.052,
+      "2_agriculture": 0.2,
+      "3_industrial": 0.062,
+      "4_2_retail": 0.0,
+      "4_3_publicServices": 0.0
+    }
+  }
+}

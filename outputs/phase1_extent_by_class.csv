@@ -1,0 +1,43 @@
+orbit,post_utc,class,stratum,pixels,ha
+103,2024-10-31T18:02:56,not flooded,built-up,1263500,12635.0
+103,2024-10-31T18:02:56,not flooded,rice paddies,619255,6192.55
+103,2024-10-31T18:02:56,not flooded,other non-urban,4440629,44406.29
+103,2024-10-31T18:02:56,flood (outside rice paddies),built-up,1842,18.42
+103,2024-10-31T18:02:56,flood (outside rice paddies),rice paddies,0,0.0
+103,2024-10-31T18:02:56,flood (outside rice paddies),other non-urban,22036,220.36
+103,2024-10-31T18:02:56,flood in rice paddies (not seen in 2023),built-up,0,0.0
+103,2024-10-31T18:02:56,flood in rice paddies (not seen in 2023),rice paddies,641811,6418.11
+103,2024-10-31T18:02:56,flood in rice paddies (not seen in 2023),other non-urban,0,0.0
+103,2024-10-31T18:02:56,"paddy water also seen in 2023 (seasonal, excluded)",built-up,0,0.0
+103,2024-10-31T18:02:56,"paddy water also seen in 2023 (seasonal, excluded)",rice paddies,290371,2903.71
+103,2024-10-31T18:02:56,"paddy water also seen in 2023 (seasonal, excluded)",other non-urban,0,0.0
+103,2024-10-31T18:02:56,permanent water (masked),built-up,1281,12.81
+103,2024-10-31T18:02:56,permanent water (masked),rice paddies,1018,10.18
+103,2024-10-31T18:02:56,permanent water (masked),other non-urban,243729,2437.29
+103,2024-10-31T18:02:56,steep slope (masked),built-up,40136,401.36
+103,2024-10-31T18:02:56,steep slope (masked),rice paddies,1633,16.33
+103,2024-10-31T18:02:56,steep slope (masked),other non-urban,370677,3706.77
+103,2024-10-31T18:02:56,no radar data,built-up,0,0.0
+103,2024-10-31T18:02:56,no radar data,rice paddies,0,0.0
+103,2024-10-31T18:02:56,no radar data,other non-urban,0,0.0
+110,2024-11-01T06:02:07,not flooded,built-up,1262385,12623.85
+110,2024-11-01T06:02:07,not flooded,rice paddies,672147,6721.47
+110,2024-11-01T06:02:07,not flooded,other non-urban,4438162,44381.62
+110,2024-11-01T06:02:07,flood (outside rice paddies),built-up,1774,17.74
+110,2024-11-01T06:02:07,flood (outside rice paddies),rice paddies,0,0.0
+110,2024-11-01T06:02:07,flood (outside rice paddies),other non-urban,21255,212.55
+110,2024-11-01T06:02:07,flood in rice paddies (not seen in 2023),built-up,0,0.0
+110,2024-11-01T06:02:07,flood in rice paddies (not seen in 2023),rice paddies,546089,5460.89
+110,2024-11-01T06:02:07,flood in rice paddies (not seen in 2023),other non-urban,0,0.0
+110,2024-11-01T06:02:07,"paddy water also seen in 2023 (seasonal, excluded)",built-up,0,0.0
+110,2024-11-01T06:02:07,"paddy water also seen in 2023 (seasonal, excluded)",rice paddies,332429,3324.29
+110,2024-11-01T06:02:07,"paddy water also seen in 2023 (seasonal, excluded)",other non-urban,0,0.0
+110,2024-11-01T06:02:07,permanent water (masked),built-up,1281,12.81
+110,2024-11-01T06:02:07,permanent water (masked),rice paddies,1018,10.18
+110,2024-11-01T06:02:07,permanent water (masked),other non-urban,242773,2427.73
+110,2024-11-01T06:02:07,steep slope (masked),built-up,40117,401.17
+110,2024-11-01T06:02:07,steep slope (masked),rice paddies,1606,16.06
+110,2024-11-01T06:02:07,steep slope (masked),other non-urban,370354,3703.54
+110,2024-11-01T06:02:07,no radar data,built-up,1202,12.02
+110,2024-11-01T06:02:07,no radar data,rice paddies,799,7.99
+110,2024-11-01T06:02:07,no radar data,other non-urban,4527,45.27
