@@ -97,6 +97,22 @@ def split_bounds(bounds: list[float], n: int) -> list[tuple[float, float, float,
     return [(west + i * dx, south + j * dy, west + (i + 1) * dx, south + (j + 1) * dy) for j in range(n) for i in range(n)]
 
 
+def _get_with_retries(url: str, params: dict, tries: int = 4) -> requests.Response:
+    """GET with a few retries on dropped connections (the Catastro service resets some requests)."""
+    import time
+
+    for attempt in range(tries):
+        try:
+            r = requests.get(url, params=params, timeout=TIMEOUT, headers={"User-Agent": USER_AGENT})
+            r.raise_for_status()
+            return r
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == tries - 1:
+                raise
+            time.sleep(15 * (attempt + 1))
+    raise RuntimeError("unreachable")
+
+
 def fetch_catastro(cfg: dict, bounds: list[float], cache_dir: Path) -> gpd.GeoDataFrame:
     """Catastro INSPIRE buildings intersecting the box, in quadrants (the service caps the request area)."""
     crs = cfg["grid"]["crs"]
@@ -111,8 +127,7 @@ def fetch_catastro(cfg: dict, bounds: list[float], cache_dir: Path) -> gpd.GeoDa
             "SRSNAME": "EPSG::25830",
             "BBOX": ",".join(f"{v:.2f}" for v in bb) + ",EPSG::25830",
         }
-        r = requests.get(cfg["phase2"]["catastro_wfs"], params=params, timeout=TIMEOUT, headers={"User-Agent": USER_AGENT})
-        r.raise_for_status()
+        r = _get_with_retries(cfg["phase2"]["catastro_wfs"], params)
         if b"No records founded" in r.content or b"featureMember" not in r.content:
             continue  # an empty quadrant (all fields) comes back as an empty collection
         if b"ExceptionReport" in r.content[:500]:
@@ -123,7 +138,8 @@ def fetch_catastro(cfg: dict, bounds: list[float], cache_dir: Path) -> gpd.GeoDa
         parts.append(g.set_crs(crs, allow_override=True))
     gdf = gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), crs=crs)
     gdf = gdf.drop_duplicates(subset="gml_id").reset_index(drop=True)
-    return gdf
+    keep = [c for c in ("gml_id", "conditionOfConstruction", "currentUse", "numberOfDwellings", "value") if c in gdf]
+    return gpd.GeoDataFrame(gdf[keep].astype("string"), geometry=gdf.geometry, crs=crs)
 
 
 def download_weights(cfg: dict, out: Path) -> tuple[Path, str]:
@@ -189,18 +205,26 @@ def build_model(weights: Path):
     return model
 
 
-def run_model(cfg: dict, image_path: Path, weights: Path, log=print) -> gpd.GeoDataFrame:
-    """Mask R-CNN over overlapping chips; each detection is kept by the chip whose core holds its centre."""
+def maskrcnn_detections(
+    image_path: Path,
+    weights: Path,
+    chip: int,
+    overlap: float,
+    mask_threshold: float,
+    min_score: float,
+    min_area_px: int = 0,
+    log=print,
+) -> gpd.GeoDataFrame:
+    """Mask R-CNN over overlapping chips, before non-max suppression: each detection with score >= min_score
+    is kept by the chip whose core holds its centre. One run serves every higher confidence threshold."""
     import torch
 
-    m = cfg["phase2"]["model"]
     model = build_model(weights)
     with rasterio.open(image_path) as src:
         img = src.read([1, 2, 3])
         transform, crs = src.transform, src.crs
     _, H, W = img.shape
-    chip, ov = m["chip_px"], m["overlap"]
-    rows, cols = chip_origins(H, chip, ov), chip_origins(W, chip, ov)
+    rows, cols = chip_origins(H, chip, overlap), chip_origins(W, chip, overlap)
     out = []
     n = 0
     for r0 in rows:
@@ -214,14 +238,14 @@ def run_model(cfg: dict, image_path: Path, weights: Path, log=print) -> gpd.GeoD
                 x = x / 255.0
             with torch.no_grad():
                 pred = model([x])[0]
-            rlo, rhi = core_window(r0, chip, H, ov)
-            clo, chi = core_window(c0, chip, W, ov)
+            rlo, rhi = core_window(r0, chip, H, overlap)
+            clo, chi = core_window(c0, chip, W, overlap)
             for k in range(len(pred["scores"])):
                 score = float(pred["scores"][k])
-                if score < m["confidence"]:
+                if score < min_score:
                     continue
-                mask = (pred["masks"][k, 0].numpy() > m["mask_threshold"])[: part.shape[1], : part.shape[2]]
-                if mask.sum() < m["min_area_px"]:
+                mask = (pred["masks"][k, 0].numpy() > mask_threshold)[: part.shape[1], : part.shape[2]]
+                if mask.sum() < max(min_area_px, 1):
                     continue
                 rr, cc = np.nonzero(mask)
                 cr, ccen = r0 + rr.mean(), c0 + cc.mean()
@@ -231,11 +255,102 @@ def run_model(cfg: dict, image_path: Path, weights: Path, log=print) -> gpd.GeoD
                 polys = [
                     shapely.geometry.shape(g) for g, v in features.shapes(mask.astype(np.uint8), mask=mask, transform=t) if v
                 ]
-                geom = shapely.union_all(polys)
-                out.append({"score": score, "geometry": geom})
-            log(f"chip {n}/{len(rows) * len(cols)}: {len(out)} buildings so far")
-    gdf = gpd.GeoDataFrame(out, geometry="geometry", crs=crs)
-    return non_max_suppression(gdf, m["nms_iou"])
+                out.append({"score": score, "geometry": shapely.union_all(polys)})
+            if n % 10 == 0 or n == len(rows) * len(cols):
+                log(f"chip {n}/{len(rows) * len(cols)}: {len(out)} detections so far")
+    return gpd.GeoDataFrame(out, geometry="geometry", crs=crs)
+
+
+def run_model(cfg: dict, image_path: Path, weights: Path, log=print) -> gpd.GeoDataFrame:
+    """First-round run: the package defaults (confidence, mask threshold, 100-pixel minimum, NMS)."""
+    m = cfg["phase2"]["model"]
+    raw = maskrcnn_detections(
+        image_path, weights, m["chip_px"], m["overlap"], m["mask_threshold"], m["confidence"], m["min_area_px"], log
+    )
+    return non_max_suppression(raw, m["nms_iou"])
+
+
+def instances_at(raw: gpd.GeoDataFrame, threshold: float, nms_iou: float, min_area_m2: float) -> gpd.GeoDataFrame:
+    """Instance detections at one confidence threshold: score filter, then the area filter, then NMS (pure)."""
+    kept = raw[(raw["score"] >= threshold) & (raw.area >= min_area_m2)].reset_index(drop=True)
+    return non_max_suppression(kept, nms_iou)
+
+
+def build_unetpp(weights: Path):
+    import segmentation_models_pytorch as smp
+    import torch
+
+    model = smp.create_model(arch="unetplusplus", encoder_name="efficientnet-b4", encoder_weights=None, in_channels=3, classes=2)
+    state = torch.load(weights, map_location="cpu", weights_only=True)
+    for key in ("state_dict", "model_state_dict", "model"):
+        if isinstance(state, dict) and key in state:
+            state = state[key]
+    model.load_state_dict({k.removeprefix("module."): v for k, v in state.items()})
+    model.eval()
+    return model
+
+
+def window_weights(h: int, w: int, overlap: int) -> np.ndarray:
+    """Blending weight of each pixel in a window: rises from 0.1 at the edge to 1 at overlap/2 inside (pure)."""
+    if overlap <= 0:
+        return np.ones((h, w), dtype=np.float32)
+    rr = np.minimum(np.arange(h), np.arange(h)[::-1])[:, None]
+    cc = np.minimum(np.arange(w), np.arange(w)[::-1])[None, :]
+    d = np.minimum(np.minimum(rr, cc), overlap / 2)
+    return np.maximum(d / (overlap / 2), 0.1).astype(np.float32)
+
+
+def unetpp_probability(image_path: Path, weights: Path, window: int, overlap: int, log=print):
+    """Building probability (softmax, class 1) over overlapping windows, blended by window_weights.
+    Inputs are scaled by 1/255 as in the geoai inference code; no other normalisation."""
+    import torch
+
+    model = build_unetpp(weights)
+    with rasterio.open(image_path) as src:
+        img = src.read([1, 2, 3]).astype(np.float32)
+        transform, crs = src.transform, src.crs
+    _, H, W = img.shape
+    acc = np.zeros((H, W), dtype=np.float32)
+    wsum = np.zeros((H, W), dtype=np.float32)
+    frac = overlap / window
+    rows, cols = chip_origins(H, window, frac), chip_origins(W, window, frac)
+    n = 0
+    for r0 in rows:
+        for c0 in cols:
+            n += 1
+            part = img[:, r0 : r0 + window, c0 : c0 + window]
+            h, w = part.shape[1:]
+            tile = np.zeros((3, window, window), dtype=np.float32)
+            tile[:, :h, :w] = part / 255.0 if part.max() > 1 else part
+            with torch.no_grad():
+                prob = torch.softmax(model(torch.from_numpy(tile)[None]), dim=1)[0, 1].numpy()[:h, :w]
+            wt = window_weights(h, w, overlap)
+            acc[r0 : r0 + h, c0 : c0 + w] += prob * wt
+            wsum[r0 : r0 + h, c0 : c0 + w] += wt
+            if n % 20 == 0 or n == len(rows) * len(cols):
+                log(f"window {n}/{len(rows) * len(cols)}")
+    return acc / np.maximum(wsum, 1e-6), transform, crs
+
+
+def mask_polygons(mask: np.ndarray, transform, crs, min_area_m2: float) -> gpd.GeoDataFrame:
+    """4-connected regions of a building mask as polygons, dropping those under min_area_m2 (pure)."""
+    geoms = [
+        shapely.geometry.shape(g)
+        for g, v in features.shapes(mask.astype(np.uint8), mask=mask, transform=transform, connectivity=4)
+        if v
+    ]
+    gdf = gpd.GeoDataFrame(geometry=geoms, crs=crs)
+    return gdf[gdf.area >= min_area_m2].reset_index(drop=True)
+
+
+def score_against(pred: gpd.GeoDataFrame, ref: gpd.GeoDataFrame, bounds: list[float], iou_min: float, res: float) -> dict:
+    """Object scores (one-to-one at iou_min) and pixel scores at `res`, for polygons already clipped to the box."""
+    p, r = list(pred.geometry.values), list(ref.geometry.values)
+    matches = match_polygons(p, r, iou_min)
+    out = {"model_buildings": len(p), "catastro_buildings": len(r), "matched": len(matches)}
+    out |= {f"object_{k}": v for k, v in object_scores(len(p), len(r), len(matches)).items()}
+    out |= {f"pixel_{k}": v for k, v in pixel_iou(p, r, bounds, res).items()}
+    return out
 
 
 def non_max_suppression(gdf: gpd.GeoDataFrame, iou_max: float) -> gpd.GeoDataFrame:
@@ -328,3 +443,65 @@ def exposed(buildings: gpd.GeoSeries, flood: list, buffer_m: float) -> np.ndarra
         zone = zone.buffer(buffer_m)
     shapely.prepare(zone)
     return np.array([zone.intersects(g) for g in buildings.values], dtype=bool)
+
+
+def choose_setting(rows: list[dict]) -> dict:
+    """The pre-registered choice: highest object F1, then higher pixel IoU, then the coarser resolution (pure)."""
+
+    def key(r):
+        f1 = r["object_f1"] if r["object_f1"] is not None else -1.0
+        iou_ = r["pixel_iou"] if r["pixel_iou"] is not None else -1.0
+        return (f1, iou_, r["res_m"])
+
+    return max(rows, key=key)
+
+
+def pnoa_flight_month(cfg: dict, bounds: list[float]) -> str | None:
+    """PNOA flight year-month at the centre of a box (WMS GetFeatureInfo on the mosaic layer)."""
+    import re
+
+    w, s, e, n = bounds
+    cx, cy = (w + e) / 2, (s + n) / 2
+    params = {
+        "SERVICE": "WMS",
+        "VERSION": "1.3.0",
+        "REQUEST": "GetFeatureInfo",
+        "LAYERS": "OI.MosaicElement",
+        "QUERY_LAYERS": "OI.MosaicElement",
+        "CRS": cfg["grid"]["crs"],
+        "BBOX": f"{cx - 50},{cy - 50},{cx + 50},{cy + 50}",
+        "WIDTH": 101,
+        "HEIGHT": 101,
+        "I": 50,
+        "J": 50,
+        "INFO_FORMAT": "text/html",
+        "STYLES": "",
+    }
+    r = requests.get(cfg["phase2"]["pnoa_wms"], params=params, timeout=120, headers={"User-Agent": USER_AGENT})
+    r.raise_for_status()
+    m = re.search(r"(\d{4}-\d{2})", re.sub(r"<[^>]+>", " ", r.text))
+    return m.group(1) if m else None
+
+
+def error_notes(cat: gpd.GeoDataFrame, mod: gpd.GeoDataFrame) -> dict:
+    """What the misses and false alarms look like (both sets have a boolean 'matched' column)."""
+    cu = cat.geometry.union_all() if len(cat) else None
+    mu = mod.geometry.union_all() if len(mod) else None
+    cat_on_model = [0.0 if mu is None else g.intersection(mu).area / g.area for g in cat.geometry.values]
+    mod_on_cat = [0.0 if cu is None else g.intersection(cu).area / g.area for g in mod.geometry.values]
+    touched = [int(cat.intersects(g).sum()) for g in mod.geometry.values]
+    missed = cat[~cat["matched"]]
+    miss_share = np.array(cat_on_model)[~cat["matched"].to_numpy()] if len(cat) else np.array([])
+    um = ~mod["matched"].to_numpy() if len(mod) else np.array([], dtype=bool)
+    return {
+        "catastro_missed": int(len(missed)),
+        "catastro_missed_under_100m2": int((missed.area < 100).sum()),
+        "catastro_missed_with_no_model_overlap": int((miss_share == 0).sum()),
+        "catastro_matched_median_m2": float(cat[cat["matched"]].area.median()) if cat["matched"].any() else None,
+        "catastro_missed_median_m2": float(missed.area.median()) if len(missed) else None,
+        "model_unmatched": int(um.sum()),
+        "model_unmatched_touching_2plus_catastro": int((um & (np.array(touched) >= 2)).sum()) if len(mod) else 0,
+        "model_unmatched_with_no_catastro_overlap": int((um & (np.array(mod_on_cat) == 0)).sum()) if len(mod) else 0,
+        "catastro_recall_by_use": cat.groupby("currentUse")["matched"].mean().round(3).to_dict() if "currentUse" in cat else {},
+        "catastro_by_use": cat["currentUse"].value_counts().to_dict() if "currentUse" in cat else {},
+    }

@@ -11,8 +11,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# The config sections that hold Part 1 decision rules. Their hash is recorded before validation.
+# The config sections that hold the Part 1 decision rules. Their hash is recorded before validation.
 PREREGISTERED_SECTIONS = ("sentinel1", "detection", "strata", "rice_rule", "validation")
+# Part 2, second round: the calibration rules (and the first-round settings they reuse).
+PART2_SECTIONS = ("phase2", "phase2_calibration")
 
 
 def load_config(path: Path | None = None) -> dict:
@@ -54,9 +56,9 @@ def init_earth_engine():
     return ee
 
 
-def rules_hash(cfg: dict) -> str:
+def rules_hash(cfg: dict, sections: tuple[str, ...] = PREREGISTERED_SECTIONS) -> str:
     """SHA-256 of the pre-registered config sections, in a canonical JSON form."""
-    subset = {k: cfg[k] for k in PREREGISTERED_SECTIONS}
+    subset = {k: cfg[k] for k in sections}
     blob = json.dumps(subset, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 

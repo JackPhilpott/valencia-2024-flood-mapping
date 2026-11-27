@@ -1,0 +1,8 @@
+{
+  "model": "maskrcnn_geoai",
+  "res_m": 0.6,
+  "threshold": 0.3,
+  "object_f1": 0.075,
+  "pixel_iou": 0.1049452623631559,
+  "rules_hash": "74e5c727b93b406707f372605203bef52f2799f0704e5ffbd3fa7316881350cd"
+}

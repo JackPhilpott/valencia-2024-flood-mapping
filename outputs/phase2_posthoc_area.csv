@@ -1,0 +1,7 @@
+extent,source,buildings_in_box,footprint_m2_in_box,footprint_m2_inside_extent,buildings_touching_extent,footprint_m2_of_buildings_touching
+"CEMS 'Flooded area' (Sentinel-2, 31 Oct 10:51 UTC)",Catastro,190,101031.6,727.8,9,10241.4
+"CEMS 'Flooded area' (Sentinel-2, 31 Oct 10:51 UTC)",Mask R-CNN (chosen setting),47,14291.3,323.6,3,979.2
+"CEMS 'Flooded area' (Sentinel-2, 31 Oct 10:51 UTC)","UNet++ (0.3 m, probability 0.3; post-hoc)",98,59848.9,21.5,1,177.5
+CEMS 'Flooded area' or 'Flood trace',Catastro,190,101031.6,7454.5,23,31152.7
+CEMS 'Flooded area' or 'Flood trace',Mask R-CNN (chosen setting),47,14291.3,2334.8,11,3930.8
+CEMS 'Flooded area' or 'Flood trace',"UNet++ (0.3 m, probability 0.3; post-hoc)",98,59848.9,1652.7,13,11541.5

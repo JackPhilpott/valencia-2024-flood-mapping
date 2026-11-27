@@ -1,0 +1,17 @@
+{
+  "bounds_epsg25830": [
+    728210,
+    4366160,
+    729410,
+    4367360
+  ],
+  "centre_lonlat": [
+    -0.342,
+    39.42002
+  ],
+  "flood_share": 0.2804,
+  "built_up_share": 0.2441,
+  "distance_from_sollana_km": 16.92,
+  "pnoa_flight_year_month": "2024-05",
+  "catastro_buildings_fetched": 450
+}

@@ -92,7 +92,10 @@ def cmd_build(cfg):
     cems["geometry"] = cems.geometry.simplify(cfg["web"]["cems_simplify_m"], preserve_topology=True)
     cems_gj = web.to_geojson(cems.explode(index_parts=False).reset_index(drop=True))
 
-    model = gpd.read_file(settings.path(cfg, "cache") / "phase2" / "model_buildings_scored.gpkg")[["matched", "geometry"]]
+    # The second-round test run (the setting chosen on the calibration box) if it exists, else the first round.
+    second = settings.path(cfg, "cache") / "phase2" / "test" / "model_buildings_scored.gpkg"
+    first = settings.path(cfg, "cache") / "phase2" / "model_buildings_scored.gpkg"
+    model = gpd.read_file(second if second.exists() else first)[["matched", "geometry"]]
     model["geometry"] = model.geometry.simplify(0.5)
     buildings = web.to_geojson(model, precision=6)
     box = phase2.load_box(cfg)["bounds_epsg25830"]

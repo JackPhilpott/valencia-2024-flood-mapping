@@ -143,6 +143,19 @@ validation:
   # left out. Scores are by stratum: built-up, rice paddies, other non-urban; headline = outside built-up.
   headline_strata: ["rice", "other"]
 
+posthoc:
+  # ADDED AFTER VALIDATION (2026-11-27, second round, at the reviewer's request). These variants are reported
+  # next to the pre-fixed results and change none of them. This section is not part of the hashed rules.
+  # A: CEMS "Flood trace" pixels left out of scoring; B: "Flood trace" counted as flooded;
+  # C: the new Turia channel (Plan Sur diversion) masked as an engineered watercourse.
+  turia_channel:
+    overpass: "https://overpass-api.de/api/interpreter"
+    bbox_lat_lon: [39.40, -0.50, 39.49, -0.30]
+    seed_name: "Nuevo Cauce del Turia"   # OpenStreetMap (ODbL): natural=water, water=river polygons
+    connect_m: 20                        # plus every river-water polygon connected to it within 20 m ...
+    exclude_west_of_lon: -0.438          # ... except the natural Turia upstream of the diversion
+    buffer_m: 10                         # one radar pixel, for mixed edge pixels
+
 phase2:
   # Written on 2026-11-27 before any building data were downloaded or the model was run.
   box_m: 1200                  # the area is the 1.2 x 1.2 km window (1.44 km2), on a 100 m lattice, fully inside
@@ -165,6 +178,30 @@ phase2:
   min_piece_m2: 10             # both sets are clipped to the box; clipped pieces under 10 m2 are dropped
   exposure_buffer_m: 10        # a building counts as in the flood extent if it lies within 10 m (one radar pixel) of it
 
+phase2_calibration:
+  # Second round, written on 2026-11-27 BEFORE the calibration box was chosen, before any model ran on it and before
+  # any score; its hash goes in outputs/preregistration_part2.json before scoring. The Sollana box was scored once in
+  # the first round (geoai Mask R-CNN, 60 cm, confidence 0.5); that result is kept, and Sollana is now the test box,
+  # scored once more with the setting chosen here.
+  min_distance_km: 5           # calibration box: the same window rule as Sollana, with its centre >= 5 km from Sollana's
+  min_area_m2: 20              # both models: building polygons under 20 m2 are dropped
+  candidates:
+    maskrcnn_geoai:            # instance segmentation, MIT; training resolution not documented (its example: NAIP RGB,
+      res_m: [0.3, 0.6, 1.0]   # 0.6 m since 2018, 1 m before), so all three are tried
+      thresholds: [0.3, 0.5, 0.7]   # detection confidence; mask threshold 0.5 and NMS IoU 0.5 as in the package
+    unetpp_whu:                # semantic segmentation, Apache-2.0, trained on WHU aerial imagery at 0.3 m
+      repo: "giswqs/whu-building-unetplusplus-efficientnet-b4"
+      file: "model.pth"
+      res_m: [0.3, 0.6]
+      thresholds: [0.3, 0.5, 0.7]   # building probability (softmax); 4-connected regions become buildings
+      window_px: 512
+      overlap_px: 256
+  # Selection: highest object-level F1 (one-to-one matches at IoU >= phase2.match_iou) on the calibration box.
+  # Ties: higher pixel IoU, then the coarser resolution. The chosen setting is then run once on Sollana.
+  exposure:
+    buffer_m: [0, 10]          # buildings touching, and within 10 m of, each flood extent (as in the first round)
+    cems_product: "aoi01_s2"   # AOI01 first delineation, every source: 'Flooded area', and 'Flooded area' or 'Flood trace'
+
 web:
   radar_res_m: 25              # Web Mercator metres (about 19 m on the ground at 39.3 N)
   flood_simplify_m: 10
@@ -180,3 +217,10 @@ paths:
   cache: "cache"
   data: "data"
   outputs: "outputs"
+
+recession:
+  # Added after Part 1 validation (overnight step 1, 2026-11-28). Every pass over the area from the event to
+  # end_utc, with the detection rules above unchanged. Only the 31 October pass is validated against CEMS.
+  end_utc: "2024-11-16T00:00:00"
+  search_days_before: 60        # the scene listing for this series: 60 days before the event ...
+  search_days_after: 24         # ... to 24 days after, in 2024 and in the comparison year

@@ -1,0 +1,55 @@
+{
+  "choice": {
+    "model": "maskrcnn_geoai",
+    "res_m": 0.6,
+    "threshold": 0.3,
+    "object_f1": 0.075,
+    "pixel_iou": 0.1049452623631559,
+    "rules_hash": "74e5c727b93b406707f372605203bef52f2799f0704e5ffbd3fa7316881350cd"
+  },
+  "scores": {
+    "model_buildings": 47,
+    "catastro_buildings": 190,
+    "matched": 15,
+    "object_precision": 0.3191489361702128,
+    "object_recall": 0.07894736842105263,
+    "object_f1": 0.12658227848101264,
+    "pixel_iou": 0.08237696842845463,
+    "pixel_precision": 0.6398020663902316,
+    "pixel_recall": 0.08638314798650681,
+    "pixel_pred_m2": 13640.9375,
+    "pixel_ref_m2": 101032.4375
+  },
+  "errors": {
+    "catastro_missed": 175,
+    "catastro_missed_under_100m2": 43,
+    "catastro_missed_with_no_model_overlap": 146,
+    "catastro_matched_median_m2": 214.10015000257647,
+    "catastro_missed_median_m2": 148.20820000287674,
+    "model_unmatched": 32,
+    "model_unmatched_touching_2plus_catastro": 3,
+    "model_unmatched_with_no_catastro_overlap": 10,
+    "catastro_recall_by_use": {
+      "1_residential": 0.078,
+      "2_agriculture": 0.2,
+      "3_industrial": 0.078,
+      "4_2_retail": 0.0,
+      "4_3_publicServices": 0.0
+    },
+    "catastro_by_use": {
+      "1_residential": 116,
+      "3_industrial": 64,
+      "2_agriculture": 5,
+      "4_3_publicServices": 3,
+      "4_2_retail": 2
+    }
+  },
+  "extent_ha_in_box": {
+    "Sentinel-1 flood extent (31 Oct 18:02 UTC)": 45.61,
+    "CEMS 'Flooded area' (31 Oct)": 66.6,
+    "CEMS 'Flooded area' or 'Flood trace'": 100.91
+  },
+  "cpu_seconds": {
+    "maskrcnn_geoai_060": 140.5
+  }
+}

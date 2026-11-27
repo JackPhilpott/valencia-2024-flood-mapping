@@ -1,0 +1,557 @@
+{
+  "rules_hash": "8b8a15aa117a69ad39dc2dd25e207ad1923e5edde49561c43b44a96444968f8f",
+  "passes": [
+    {
+      "orbit": 103,
+      "direction": "ASCENDING",
+      "hours_after_onset": 51.5,
+      "coverage": 1.0,
+      "event": {
+        "post": {
+          "time": "2024-10-31T18:02:56",
+          "orbit": 103,
+          "direction": "ASCENDING",
+          "coverage": 1.0
+        },
+        "baseline": [
+          {
+            "time": "2024-09-25T18:02:55",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          },
+          {
+            "time": "2024-10-07T18:02:56",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          },
+          {
+            "time": "2024-10-19T18:02:56",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          }
+        ]
+      },
+      "compare": [
+        {
+          "post": {
+            "time": "2023-10-25T18:02:59",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          },
+          "baseline": [
+            {
+              "time": "2023-09-19T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            },
+            {
+              "time": "2023-10-01T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            },
+            {
+              "time": "2023-10-13T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            }
+          ]
+        },
+        {
+          "post": {
+            "time": "2023-11-06T18:02:59",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          },
+          "baseline": [
+            {
+              "time": "2023-10-01T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            },
+            {
+              "time": "2023-10-13T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            },
+            {
+              "time": "2023-10-25T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orbit": 110,
+      "direction": "DESCENDING",
+      "hours_after_onset": 63.5,
+      "coverage": 0.5954171379035066,
+      "event": {
+        "post": {
+          "time": "2024-11-01T06:02:07",
+          "orbit": 110,
+          "direction": "DESCENDING",
+          "coverage": 0.5954171379035066
+        },
+        "baseline": [
+          {
+            "time": "2024-09-26T06:02:06",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5952914248541182
+          },
+          {
+            "time": "2024-10-08T06:02:07",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5943601856694599
+          },
+          {
+            "time": "2024-10-20T06:02:07",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5954239348235759
+          }
+        ]
+      },
+      "compare": [
+        {
+          "post": {
+            "time": "2023-10-26T06:02:10",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5962750108213142
+          },
+          "baseline": [
+            {
+              "time": "2023-09-20T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5952461695751794
+            },
+            {
+              "time": "2023-10-02T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5954973805032276
+            },
+            {
+              "time": "2023-10-14T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5961827037371332
+            }
+          ]
+        },
+        {
+          "post": {
+            "time": "2023-11-07T06:02:10",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5964778604441116
+          },
+          "baseline": [
+            {
+              "time": "2023-10-02T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5954973805032276
+            },
+            {
+              "time": "2023-10-14T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5961827037371332
+            },
+            {
+              "time": "2023-10-26T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5962750108213142
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orbit": 8,
+      "direction": "DESCENDING",
+      "hours_after_onset": 183.7,
+      "coverage": 0.5394456007021331,
+      "event": {
+        "post": {
+          "time": "2024-11-06T06:10:16",
+          "orbit": 8,
+          "direction": "DESCENDING",
+          "coverage": 0.5394456007021331
+        },
+        "baseline": [
+          {
+            "time": "2024-10-01T06:10:16",
+            "orbit": 8,
+            "direction": "DESCENDING",
+            "coverage": 0.5409370399451112
+          },
+          {
+            "time": "2024-10-13T06:10:16",
+            "orbit": 8,
+            "direction": "DESCENDING",
+            "coverage": 0.5400951829035383
+          },
+          {
+            "time": "2024-10-25T06:10:16",
+            "orbit": 8,
+            "direction": "DESCENDING",
+            "coverage": 0.5393853351865003
+          }
+        ]
+      },
+      "compare": [
+        {
+          "post": {
+            "time": "2023-10-31T06:10:20",
+            "orbit": 8,
+            "direction": "DESCENDING",
+            "coverage": 0.5397824952347869
+          },
+          "baseline": [
+            {
+              "time": "2023-09-25T06:10:20",
+              "orbit": 8,
+              "direction": "DESCENDING",
+              "coverage": 0.541061209633155
+            },
+            {
+              "time": "2023-10-07T06:10:20",
+              "orbit": 8,
+              "direction": "DESCENDING",
+              "coverage": 0.5402739406292811
+            },
+            {
+              "time": "2023-10-19T06:10:20",
+              "orbit": 8,
+              "direction": "DESCENDING",
+              "coverage": 0.5399040382491367
+            }
+          ]
+        },
+        {
+          "post": {
+            "time": "2023-11-12T06:10:20",
+            "orbit": 8,
+            "direction": "DESCENDING",
+            "coverage": 0.5390694068091471
+          },
+          "baseline": [
+            {
+              "time": "2023-10-07T06:10:20",
+              "orbit": 8,
+              "direction": "DESCENDING",
+              "coverage": 0.5402739406292811
+            },
+            {
+              "time": "2023-10-19T06:10:20",
+              "orbit": 8,
+              "direction": "DESCENDING",
+              "coverage": 0.5399040382491367
+            },
+            {
+              "time": "2023-10-31T06:10:20",
+              "orbit": 8,
+              "direction": "DESCENDING",
+              "coverage": 0.5397824952347869
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orbit": 30,
+      "direction": "ASCENDING",
+      "hours_after_onset": 219.4,
+      "coverage": 0.6489964286017438,
+      "event": {
+        "post": {
+          "time": "2024-11-07T17:54:35",
+          "orbit": 30,
+          "direction": "ASCENDING",
+          "coverage": 0.6489964286017438
+        },
+        "baseline": [
+          {
+            "time": "2024-10-02T17:54:35",
+            "orbit": 30,
+            "direction": "ASCENDING",
+            "coverage": 0.6494389424321979
+          },
+          {
+            "time": "2024-10-14T17:54:36",
+            "orbit": 30,
+            "direction": "ASCENDING",
+            "coverage": 0.6485629401288006
+          },
+          {
+            "time": "2024-10-26T17:54:36",
+            "orbit": 30,
+            "direction": "ASCENDING",
+            "coverage": 0.6490270978692547
+          }
+        ]
+      },
+      "compare": [
+        {
+          "post": {
+            "time": "2023-11-01T17:54:39",
+            "orbit": 30,
+            "direction": "ASCENDING",
+            "coverage": 0.6496412900299923
+          },
+          "baseline": [
+            {
+              "time": "2023-09-26T17:54:39",
+              "orbit": 30,
+              "direction": "ASCENDING",
+              "coverage": 0.648646953771216
+            },
+            {
+              "time": "2023-10-08T17:54:39",
+              "orbit": 30,
+              "direction": "ASCENDING",
+              "coverage": 0.6487289841866826
+            },
+            {
+              "time": "2023-10-20T17:54:40",
+              "orbit": 30,
+              "direction": "ASCENDING",
+              "coverage": 0.6483103825434724
+            }
+          ]
+        },
+        {
+          "post": {
+            "time": "2023-11-13T17:54:39",
+            "orbit": 30,
+            "direction": "ASCENDING",
+            "coverage": 0.6491317946909687
+          },
+          "baseline": [
+            {
+              "time": "2023-10-08T17:54:39",
+              "orbit": 30,
+              "direction": "ASCENDING",
+              "coverage": 0.6487289841866826
+            },
+            {
+              "time": "2023-10-20T17:54:40",
+              "orbit": 30,
+              "direction": "ASCENDING",
+              "coverage": 0.6483103825434724
+            },
+            {
+              "time": "2023-11-01T17:54:39",
+              "orbit": 30,
+              "direction": "ASCENDING",
+              "coverage": 0.6496412900299923
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orbit": 103,
+      "direction": "ASCENDING",
+      "hours_after_onset": 339.5,
+      "coverage": 1.0,
+      "event": {
+        "post": {
+          "time": "2024-11-12T18:02:55",
+          "orbit": 103,
+          "direction": "ASCENDING",
+          "coverage": 1.0
+        },
+        "baseline": [
+          {
+            "time": "2024-09-25T18:02:55",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          },
+          {
+            "time": "2024-10-07T18:02:56",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          },
+          {
+            "time": "2024-10-19T18:02:56",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          }
+        ]
+      },
+      "compare": [
+        {
+          "post": {
+            "time": "2023-11-06T18:02:59",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          },
+          "baseline": [
+            {
+              "time": "2023-10-01T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            },
+            {
+              "time": "2023-10-13T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            },
+            {
+              "time": "2023-10-25T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            }
+          ]
+        },
+        {
+          "post": {
+            "time": "2023-11-18T18:02:59",
+            "orbit": 103,
+            "direction": "ASCENDING",
+            "coverage": 1.0
+          },
+          "baseline": [
+            {
+              "time": "2023-10-13T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            },
+            {
+              "time": "2023-10-25T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            },
+            {
+              "time": "2023-11-06T18:02:59",
+              "orbit": 103,
+              "direction": "ASCENDING",
+              "coverage": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orbit": 110,
+      "direction": "DESCENDING",
+      "hours_after_onset": 351.5,
+      "coverage": 0.5962236240985803,
+      "event": {
+        "post": {
+          "time": "2024-11-13T06:02:06",
+          "orbit": 110,
+          "direction": "DESCENDING",
+          "coverage": 0.5962236240985803
+        },
+        "baseline": [
+          {
+            "time": "2024-09-26T06:02:06",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5952914248541182
+          },
+          {
+            "time": "2024-10-08T06:02:07",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5943601856694599
+          },
+          {
+            "time": "2024-10-20T06:02:07",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5954239348235759
+          }
+        ]
+      },
+      "compare": [
+        {
+          "post": {
+            "time": "2023-11-07T06:02:10",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5964778604441116
+          },
+          "baseline": [
+            {
+              "time": "2023-10-02T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5954973805032276
+            },
+            {
+              "time": "2023-10-14T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5961827037371332
+            },
+            {
+              "time": "2023-10-26T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5962750108213142
+            }
+          ]
+        },
+        {
+          "post": {
+            "time": "2023-11-19T06:02:10",
+            "orbit": 110,
+            "direction": "DESCENDING",
+            "coverage": 0.5963918201527795
+          },
+          "baseline": [
+            {
+              "time": "2023-10-14T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5961827037371332
+            },
+            {
+              "time": "2023-10-26T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5962750108213142
+            },
+            {
+              "time": "2023-11-07T06:02:10",
+              "orbit": 110,
+              "direction": "DESCENDING",
+              "coverage": 0.5964778604441116
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

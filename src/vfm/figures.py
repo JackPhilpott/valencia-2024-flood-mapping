@@ -218,3 +218,163 @@ def phase2_map(
     fig.savefig(out_png, dpi=120, pil_kwargs={"quality": 90, "optimize": True})
     plt.close(fig)
     return out_png
+
+
+CEMS_LINE = "#d1006c"
+
+
+def buildings_panels(out_path: Path, panels: list[dict], credits: str) -> Path:
+    """Orthophoto panels with buildings. Each panel: rgb, bounds, view (x0, y0, x1, y1), title, catastro, model,
+    and optionally s1 (polygons, filled), cems (polygons, outlined), bar_m (scale bar length), zoom_box."""
+    fig, axes = plt.subplots(1, len(panels), figsize=(6.2 * len(panels), 7.4))
+    for ax, p in zip(np.atleast_1d(axes), panels, strict=True):
+        w, s, e, n = p["bounds"]
+        ax.imshow(p["rgb"], extent=(w, e, s, n), interpolation="bilinear")
+        crs = p["catastro"].crs
+        if p.get("s1"):
+            gpd.GeoSeries(p["s1"], crs=crs).plot(ax=ax, facecolor=FLOOD_BLUE, edgecolor="none", alpha=0.45)
+        if p.get("cems"):
+            gpd.GeoSeries(p["cems"], crs=crs).boundary.plot(ax=ax, color=CEMS_LINE, linewidth=1.1)
+        p["catastro"].boundary.plot(ax=ax, color=CATASTRO_YELLOW, linewidth=0.7)
+        m = p["model"]
+        if len(m):
+            m[~m["matched"]].boundary.plot(ax=ax, color=MODEL_MISS, linewidth=1.2)
+            m[m["matched"]].boundary.plot(ax=ax, color=MODEL_MATCH, linewidth=1.2)
+        x0, y0, x1, y1 = p["view"]
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(y0, y1)
+        if p.get("zoom_box"):
+            zx0, zy0, zx1, zy1 = p["zoom_box"]
+            ax.add_patch(Rectangle((zx0, zy0), zx1 - zx0, zy1 - zy0, fill=False, edgecolor="white", linewidth=1.4))
+        bar = p.get("bar_m", 200)
+        bx, by = x0 + (x1 - x0) * 0.03, y0 + (y1 - y0) * 0.03
+        ax.plot([bx, bx + bar], [by, by], color="white", linewidth=3)
+        ax.text(bx + bar / 2, by + (y1 - y0) * 0.012, f"{bar:g} m", ha="center", fontsize=8, color="white")
+        ax.set_title(p["title"], fontsize=9.5, color=TEXT, loc="left")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_xlabel("")
+        ax.set_ylabel("")
+        ax.set_aspect("equal")
+    handles = [
+        Patch(facecolor=FLOOD_BLUE, alpha=0.45, label="Flood extent, Sentinel-1A 31 Oct 2024 18:02 UTC"),
+        Line2D([0], [0], color=CEMS_LINE, linewidth=1.5, label="CEMS 'Flooded area' or 'Flood trace' (30-31 Oct)"),
+        Line2D([0], [0], color=CATASTRO_YELLOW, linewidth=1.5, label="Catastro building footprint (reference)"),
+        Line2D([0], [0], color=MODEL_MATCH, linewidth=1.5, label="Model building, matches Catastro (IoU >= 0.5)"),
+        Line2D([0], [0], color=MODEL_MISS, linewidth=1.5, label="Model building, no match"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0.045))
+    fig.text(0.01, 0.008, textwrap.fill(credits, 230), fontsize=6.5, color=TEXT_2, ha="left", va="bottom")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.93, bottom=0.14, wspace=0.03)
+    fig.savefig(out_path, dpi=110, pil_kwargs={"quality": 90, "optimize": True})
+    plt.close(fig)
+    return out_path
+
+
+# --- Recession series --------------------------------------------------------------------------------------
+
+NO_DATA_GREY = "#c9ced2"
+
+
+def recession_small_multiples(out_png: Path, grid, panels: list[dict], area: gpd.GeoDataFrame, credits: str, f: int = 6) -> Path:
+    """One panel per pass: flood classes over a light base, no-data hatched. panels: classes, title."""
+    ncol = 3
+    nrow = int(np.ceil(len(panels) / ncol))
+    fig, axes = plt.subplots(nrow, ncol, figsize=(4.6 * ncol, 5.6 * nrow))
+    axes = np.atleast_1d(axes).ravel()
+    ext = _extent(grid, h=(grid.height // f) * f, w=(grid.width // f) * f)
+    for ax, p in zip(axes, panels, strict=False):
+        cls = p["classes"]
+        small = block_mode(cls, f)
+        h, w = small.shape
+        nodata = (cls[: h * f, : w * f].reshape(h, f, w, f) == D.NO_DATA).mean(axis=(1, 3)) > 0.5
+        base = np.full((h, w, 4), 0.0, dtype=np.float32)
+        base[..., :3] = 0.93
+        base[..., 3] = 1.0
+        base[nodata, :3] = matplotlib.colors.to_rgb(NO_DATA_GREY)
+        ax.imshow(base, extent=ext, interpolation="nearest")
+        ax.imshow(class_rgba(small), extent=ext, interpolation="nearest")
+        area.boundary.plot(ax=ax, color=TEXT_2, linewidth=0.6)
+        ax.set_title(p["title"], fontsize=9.5, color=TEXT, loc="left")
+        ax.set_xlim(ext[0], ext[1])
+        ax.set_ylim(ext[2], ext[3])
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_aspect("equal")
+    for ax in axes[len(panels) :]:
+        ax.axis("off")
+    handles = [
+        Patch(facecolor=FLOOD_BLUE, label="Flood extent, outside rice paddies"),
+        Patch(facecolor=FLOOD_PADDY_AQUA, label="Flood extent in rice paddies (not seen in 2023)"),
+        Patch(facecolor=SEASONAL_ORANGE, label="Paddy water also seen in 2023 (seasonal, left out)"),
+        Patch(facecolor=PERMANENT_GREY, label="Permanent water (masked)"),
+        Patch(facecolor=NO_DATA_GREY, label="Not covered by this pass"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0.035))
+    fig.text(0.01, 0.006, textwrap.fill(credits, 200), fontsize=6.5, color=TEXT_2, ha="left", va="bottom")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.95, bottom=0.11, wspace=0.03, hspace=0.12)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_png, dpi=110)
+    plt.close(fig)
+    return out_png
+
+
+def recession_lines(out_png: Path, table, onset, facets: list[tuple[str, str]], credits: str) -> Path:
+    """Flooded area per pass, one facet per stratum (own y scale). Hollow markers: passes covering part of the area."""
+    import matplotlib.dates as mdates
+    import pandas as pd
+
+    fig, axes = plt.subplots(1, len(facets), figsize=(4.2 * len(facets), 4.4), sharex=True)
+    t = table.copy()
+    t["time"] = pd.to_datetime(t["post_utc"])
+    for ax, (stratum, title) in zip(np.atleast_1d(axes), facets, strict=True):
+        d = t[t["stratum"] == stratum].sort_values("time")
+        ax.plot(d["time"], d["flood_ha"], color=FLOOD_BLUE, linewidth=2, zorder=2)
+        full = d["observed_share"] >= 0.95
+        ax.scatter(d.loc[full, "time"], d.loc[full, "flood_ha"], s=46, color=FLOOD_BLUE, zorder=3)
+        ax.scatter(
+            d.loc[~full, "time"], d.loc[~full, "flood_ha"], s=46, facecolor="white", edgecolor=FLOOD_BLUE, linewidth=1.8, zorder=3
+        )
+        for _, r in d.iterrows():
+            label = (
+                f"{r['flood_ha']:,.0f}" if r["observed_share"] >= 0.95 else f"{r['flood_ha']:,.0f}\n({r['observed_share']:.0%})"
+            )
+            ax.annotate(
+                label,
+                (r["time"], r["flood_ha"]),
+                textcoords="offset points",
+                xytext=(0, 9),
+                ha="center",
+                fontsize=7.5,
+                color=TEXT,
+            )
+        ax.axvline(onset, color=TEXT_2, linestyle=":", linewidth=1)
+        ax.set_title(title, fontsize=10, color=TEXT, loc="left")
+        ax.set_ylim(0, max(d["flood_ha"].max() * 1.3, 1))
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.spines[["left", "bottom"]].set_color("#bbbbbb")
+        ax.tick_params(colors=TEXT_2, labelsize=8)
+        ax.grid(axis="y", color="#eeeeee", linewidth=0.8)
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+        ax.xaxis.set_major_locator(mdates.DayLocator(interval=4))
+    np.atleast_1d(axes)[0].set_ylabel("flooded area, ha", color=TEXT_2, fontsize=9)
+    handles = [
+        Line2D([0], [0], marker="o", color=FLOOD_BLUE, linewidth=0, markersize=7, label="pass covers the whole study area"),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color=FLOOD_BLUE,
+            markerfacecolor="white",
+            linewidth=0,
+            markersize=7,
+            label="pass covers part of it (share in brackets; area is for that part)",
+        ),
+        Line2D([0], [0], color=TEXT_2, linestyle=":", label="event began, 29 Oct 14:30 UTC"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8.5, bbox_to_anchor=(0.5, 0.06))
+    fig.text(0.01, 0.006, textwrap.fill(credits, 220), fontsize=6.5, color=TEXT_2, ha="left", va="bottom")
+    fig.subplots_adjust(left=0.06, right=0.99, top=0.9, bottom=0.26, wspace=0.25)
+    fig.savefig(out_png, dpi=130)
+    plt.close(fig)
+    return out_png

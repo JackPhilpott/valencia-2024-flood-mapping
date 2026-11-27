@@ -1,0 +1,9 @@
+{
+  "rules_hash": "74e5c727b93b406707f372605203bef52f2799f0704e5ffbd3fa7316881350cd",
+  "sections": [
+    "phase2",
+    "phase2_calibration"
+  ],
+  "recorded_utc": "2026-11-27T22:22:27Z",
+  "note": "SHA-256 of the Part 2 calibration rules, recorded before any calibration score was computed."
+}

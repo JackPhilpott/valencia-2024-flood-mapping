@@ -11,7 +11,12 @@ Usage (from the repo root, with EE_PROJECT in .env or the environment for the Ea
     python scripts/phase1.py validate    # score against the CEMS EMSR773 delineations (local)
     python scripts/phase1.py summary     # compact agreement table
     python scripts/phase1.py diagnose    # why the map and the references disagree
+    python scripts/phase1.py posthoc     # variants added after validation (CEMS classes, Turia channel)
     python scripts/phase1.py figure      # map figure
+    python scripts/phase1.py recession-plan    # every pass to mid-November, same rules (Earth Engine listing)
+    python scripts/phase1.py recession-fetch   # download the passes the series needs (Earth Engine)
+    python scripts/phase1.py recession-detect  # flood classes and area by stratum per pass (local)
+    python scripts/phase1.py recession-figure  # small multiples and the line chart
 """
 
 from __future__ import annotations
@@ -364,7 +369,146 @@ def cmd_diagnose(cfg):
     print(t.round(2).to_string(index=False))
 
 
+def cmd_posthoc(cfg):
+    import pandas as pd
+
+    from vfm.pipeline import run_posthoc
+
+    t = run_posthoc(cfg, analysis_grid(cfg))
+    pd.set_option("display.width", 250)
+    pd.set_option("display.max_rows", 200)
+    t = t[(t.orbit == t.orbit.min()) & t.stratum.isin(["outside built-up", "built-up"])]
+    cols = ["reference", "variant", "stratum", "ref_flooded_ha", "detected_ha", "recall", "precision"]
+    print(t[cols].round(3).to_string(index=False))
+
+
+def recession_passes(cfg) -> list[Pass]:
+    from vfm.pipeline import recession_plans
+
+    seen = {}
+    for o in recession_plans(cfg):
+        for pair in [o["event"], *o["compare"]]:
+            for d in [pair["post"], *pair["baseline"]]:
+                p = pass_from(d)
+                seen[p.tag] = p
+    return sorted(seen.values())
+
+
+def cmd_recession_plan(cfg):
+    """List every pass from the event to recession.end_utc and plan each with the fixed rules (Earth Engine listing)."""
+    from vfm import earthengine as eem
+    from vfm.acquisitions import plan_recession
+    from vfm.sources import load_study_area
+
+    settings.init_earth_engine()
+    s1, rc = cfg["sentinel1"], cfg["recession"]
+    area = eem.ee_geometry(load_study_area(cfg), simplify_m=50)
+    windows = search_windows(onset(cfg), rc["search_days_before"], rc["search_days_after"], cfg["rice_rule"]["compare_year"])
+    scenes, eecu = eem.list_scenes(cfg, area, windows)
+    out = settings.path(cfg, "outputs")
+    eem.log_cost(out / "ee_cost_log.csv", "recession", "scene listing", eecu)
+    passes = merge_slices(scenes)
+    plans = plan_recession(
+        passes,
+        onset(cfg),
+        datetime.fromisoformat(rc["end_utc"]),
+        s1["baseline_count"],
+        cfg["rice_rule"]["compare_year"],
+        s1["min_coverage"],
+    )
+    rec = {
+        "rules_hash": settings.rules_hash(cfg),
+        "passes": [
+            {
+                "orbit": pl.orbit,
+                "direction": pl.direction,
+                "hours_after_onset": pl.hours_after_onset,
+                "coverage": pl.event.post.coverage,
+                "event": {"post": _p(pl.event.post), "baseline": [_p(b) for b in pl.event.baseline]},
+                "compare": [{"post": _p(c.post), "baseline": [_p(b) for b in c.baseline]} for c in pl.compare],
+            }
+            for pl in plans
+        ],
+    }
+    (out / "recession_plan.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
+    cached = {p.name for p in (settings.path(cfg, "cache") / "s1").iterdir()}
+    new = [p for p in recession_passes(cfg) if p.tag not in cached]
+    for pl in plans:
+        print(
+            f"orbit {pl.orbit} {pl.direction}: {pl.event.post.time} (+{pl.hours_after_onset} h, {pl.event.post.coverage:.0%})"
+            f" compare {[c.post.time.date().isoformat() for c in pl.compare]}"
+        )
+    print(f"{len(plans)} passes to map; {len(new)} passes to download: {[p.tag for p in new]}; listing {eecu} EECU-s")
+
+
+def cmd_recession_fetch(cfg):
+    from vfm import earthengine as eem
+    from vfm.sources import load_study_area
+
+    settings.init_earth_engine()
+    grid = analysis_grid(cfg)
+    clip = eem.ee_geometry(load_study_area(cfg), simplify_m=20, buffer_m=cfg["grid"]["margin_m"])
+    log = settings.path(cfg, "outputs") / "ee_cost_log.csv"
+    cache = settings.path(cfg, "cache")
+    total = 0.0
+    for p in recession_passes(cfg):
+        used = eem.fetch_tiles(eem.pass_image(cfg, p, clip), grid, cfg["grid"]["tile_px"], cache / "s1" / p.tag, log, "recession")
+        total += used
+        if used:
+            print(f"{p.tag}: {used:.1f} EECU-s (running total {total:.1f})")
+    print(f"recession fetch: {total:.1f} EECU-s = {total / 3600:.3f} EECU-h")
+
+
+def cmd_recession_detect(cfg):
+    import pandas as pd
+
+    from vfm.pipeline import run_recession
+
+    t = run_recession(cfg, analysis_grid(cfg))
+    pd.set_option("display.width", 250)
+    print(t.pivot_table(index=["post_utc", "orbit"], columns="stratum", values="flood_ha", aggfunc="sum").round(0))
+
+
+def cmd_recession_figure(cfg):
+    import pandas as pd
+
+    from vfm import figures, rasters
+    from vfm.pipeline import recession_plans, work_dir
+    from vfm.sources import load_study_area
+
+    grid = analysis_grid(cfg)
+    area = load_study_area(cfg)
+    table = pd.read_csv(settings.path(cfg, "outputs") / "recession_series.csv")
+    panels = []
+    for o in recession_plans(cfg):
+        t = datetime.fromisoformat(o["event"]["post"]["time"])
+        tag = f"o{o['orbit']:03d}_{t:%Y%m%d}"
+        row = table[(table.post_utc == o["event"]["post"]["time"]) & (table.stratum == "all")].iloc[0]
+        panels.append(
+            {
+                "classes": rasters.read(work_dir(cfg) / "recession" / f"{tag}_classes.tif"),
+                "title": f"{to_local(t):%d %b %Y %H:%M} local, orbit {o['orbit']} ({row.observed_share:.0%} of the area)\n"
+                f"+{o['hours_after_onset'] / 24:.1f} days: {row.flood_ha:,.0f} ha flooded",
+            }
+        )
+    out = settings.path(cfg, "outputs")
+    credits = CREDITS + " Only the 31 October pass is validated against CEMS."
+    print(figures.recession_small_multiples(out / "recession_maps.png", grid, panels, area, credits))
+    facets = [
+        ("all", "All strata"),
+        ("rice paddies", "Rice paddies"),
+        ("other non-urban", "Other non-urban"),
+        ("built-up", "Built-up"),
+    ]
+    print(figures.recession_lines(out / "recession_series.png", table, onset(cfg), facets, credits))
+
+
 COMMANDS = {
+    "recession-figure": cmd_recession_figure,
+    "recession-plan": cmd_recession_plan,
+    "recession-fetch": cmd_recession_fetch,
+    "recession-detect": cmd_recession_detect,
+    "posthoc": cmd_posthoc,
     "diagnose": cmd_diagnose,
     "figure": cmd_figure,
     "summary": cmd_summary,

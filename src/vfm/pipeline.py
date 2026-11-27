@@ -311,3 +311,131 @@ def run_diagnostics(cfg: dict, grid: Grid, log=print) -> pd.DataFrame:
     table = pd.DataFrame(rows)
     table.to_csv(settings.path(cfg, "outputs") / "phase1_disagreements.csv", index=False)
     return table
+
+
+# --- Post-hoc variants (added after validation; reported next to the pre-fixed results) ---------------
+
+
+def posthoc_reference(ref: np.ndarray, variant: str) -> np.ndarray:
+    """The reference raster under a post-hoc variant (pure). 'A': flood traces not scored; 'B': traces flooded."""
+    out = ref.copy()
+    if variant == "A":
+        out[ref == metrics.REF_TRACE] = metrics.REF_OUT
+    elif variant == "B":
+        out[ref == metrics.REF_TRACE] = metrics.REF_FLOODED
+    elif variant not in ("pre-fixed", "C"):
+        raise ValueError(variant)
+    return out
+
+
+POSTHOC_VARIANTS = {
+    "pre-fixed": "pre-fixed: flood traces count as dry",
+    "A": "A (post-hoc): flood traces left out of scoring",
+    "B": "B (post-hoc): flood traces count as flooded",
+    "C": "C (post-hoc): new Turia channel masked",
+}
+
+
+def run_posthoc(cfg: dict, grid: Grid, log=print) -> pd.DataFrame:
+    from vfm.sources import fetch_turia_channel
+
+    w = work_dir(cfg)
+    stratum = rasters.read(w / "strata.tif")
+    channel = fetch_turia_channel(cfg)
+    buf = cfg["posthoc"]["turia_channel"]["buffer_m"]
+    channel_mask = rasters.rasterise(channel.geometry.buffer(buf), grid).astype(bool)
+    log(f"Turia channel mask: {metrics.px_to_ha(int(channel_mask.sum()), grid.cell):.1f} ha")
+    groups = {
+        "outside built-up": [D.RICE, D.OTHER],
+        "other non-urban": [D.OTHER],
+        "rice paddies": [D.RICE],
+        "built-up": [D.BUILT_UP],
+    }
+    rows = []
+    for o in mapped_orbits(cfg):
+        cls = rasters.read(w / f"o{o['orbit']:03d}_classes.tif")
+        base_domain = np.isin(cls, [D.NOT_FLOODED, D.FLOOD, D.FLOOD_RICE, D.RICE_SEASONAL])
+        detected = np.isin(cls, D.DETECTED)
+        for product in cfg["validation"]["products"]:
+            ref0 = rasters.read(w / f"ref_{product['key']}.tif")
+            for v, label in POSTHOC_VARIANTS.items():
+                ref = posthoc_reference(ref0, v)
+                domain = base_domain & ~channel_mask if v == "C" else base_domain
+                for gname, codes in groups.items():
+                    c = metrics.confusion(detected, ref, domain & np.isin(stratum, codes))
+                    rows.append(
+                        {
+                            "orbit": o["orbit"],
+                            "reference": product["name"],
+                            "variant": label,
+                            "stratum": gname,
+                            "ref_flooded_ha": metrics.px_to_ha(c["ref_px"], grid.cell),
+                            "detected_ha": metrics.px_to_ha(c["detected_px"], grid.cell),
+                            "tp_ha": metrics.px_to_ha(c["tp"], grid.cell),
+                            **metrics.scores(c),
+                        }
+                    )
+    table = pd.DataFrame(rows)
+    table.to_csv(settings.path(cfg, "outputs") / "phase1_agreement_posthoc.csv", index=False)
+    return table
+
+
+# --- Recession series (added after validation; same rules, only the first pass is validated) ----------------
+
+
+def recession_plans(cfg: dict) -> list[dict]:
+    return json.loads((settings.path(cfg, "outputs") / "recession_plan.json").read_text(encoding="utf-8"))["passes"]
+
+
+def run_recession(cfg: dict, grid: Grid, log=print) -> pd.DataFrame:
+    """Flood classes for every pass in the recession plan; area by stratum per pass -> outputs/recession_series.csv."""
+    det = cfg["detection"]
+    out = work_dir(cfg) / "recession"
+    out.mkdir(parents=True, exist_ok=True)
+    in_area = study_mask(cfg, grid)
+    stratum = rasters.read(work_dir(cfg) / "strata.tif")
+    permanent = ancillary(cfg, grid, "gsw_seasonality") >= det["permanent_water_months_min"]
+    steep = ancillary(cfg, grid, "slope_deg_x10") >= det["slope_deg_max"] * 10
+    allowed = in_area & ~permanent & ~steep
+    scorable = in_area & ~permanent & ~steep
+    rows = []
+    for o in recession_plans(cfg):
+        post_t = o["event"]["post"]["time"]
+        tag = f"o{o['orbit']:03d}_{post_t[:10].replace('-', '')}"
+        target = out / f"{tag}_classes.tif"
+        if target.exists():
+            cls = rasters.read(target)
+        else:
+            flood, has, post, base = _pair(cfg, grid, o["event"], allowed)
+            del post, base
+            seasonal = np.zeros_like(flood)
+            for c in o["compare"]:
+                f, *_ = _pair(cfg, grid, c, allowed)
+                seasonal |= f
+            cls = D.classify(in_area, has, permanent, steep, flood, seasonal, stratum)
+            rasters.write(target, cls, grid, nodata=D.OUTSIDE)
+        observed = scorable & (cls != D.NO_DATA)
+        for s, sname in {**D.STRATUM_NAMES, 0: "all"}.items():
+            m = np.ones_like(in_area) if s == 0 else stratum == s
+            n_obs = int((observed & m).sum())
+            n_flood = int((np.isin(cls, D.DETECTED) & m).sum())
+            n_seas = int(((cls == D.RICE_SEASONAL) & m).sum())
+            n_total = int((scorable & m).sum())
+            rows.append(
+                {
+                    "orbit": o["orbit"],
+                    "direction": o["direction"],
+                    "post_utc": post_t,
+                    "hours_after_onset": o["hours_after_onset"],
+                    "stratum": sname,
+                    "observed_share": n_obs / n_total if n_total else None,
+                    "observed_ha": metrics.px_to_ha(n_obs, grid.cell),
+                    "flood_ha": metrics.px_to_ha(n_flood, grid.cell),
+                    "flood_share_of_observed": n_flood / n_obs if n_obs else None,
+                    "seasonal_paddy_ha": metrics.px_to_ha(n_seas, grid.cell),
+                }
+            )
+        log(f"{tag}: flood {rows[-1]['flood_ha']:.0f} ha over {rows[-1]['observed_share']:.0%} of the area")
+    table = pd.DataFrame(rows)
+    table.to_csv(settings.path(cfg, "outputs") / "recession_series.csv", index=False)
+    return table

@@ -1,0 +1,11 @@
+{
+  "note": "post-hoc, added after the test",
+  "unet_setting": [
+    "unetpp_whu",
+    0.3,
+    0.3
+  ],
+  "cpu_seconds": {
+    "unetpp_whu_030": 0.0
+  }
+}

@@ -14,8 +14,9 @@ This repository is a small, open-data sample of rapid flood mapping for that are
 1. maps the **flood extent visible in the first Sentinel-1 radar pass after the event** (31 October 2024,
    18:02 UTC), using rules fixed in advance, and scores it against the Copernicus Emergency Management Service
    (CEMS) delineations, by stratum (built-up, rice paddies, other land);
-2. runs an **openly licensed, pretrained building-extraction model** on the national PNOA orthophoto for
-   1.44 km² and checks it against Catastro building footprints;
+2. checks two **openly licensed, pretrained building-extraction models** against Catastro footprints on the national
+   PNOA orthophoto, with a calibration box and a test box: off the shelf they undercount buildings in these towns by
+   about three quarters, and the README says why and what would fix it;
 3. builds a **static web map** (Leaflet, before/after swipe) for embedding in a website.
 
 Results describe flood extent and building exposure **at image time**. They are not a damage assessment.
@@ -129,49 +130,181 @@ removes 2,307 ha that CEMS mapped as flooded. Twelve hours later, the secondary 
 - **Towns.** Radar barely sees water among buildings, and by the time of the pass most urban flooding had
   drained, so built-up recall is 0 to 0.19.
 
-### Part 2: buildings in a 1.44 km² box
+**Scoring variants added after validation.** Two checks were asked for in review, after the results above were
+fixed. They are reported here next to the pre-fixed scores and change none of them
+([`outputs/phase1_agreement_posthoc.csv`](outputs/phase1_agreement_posthoc.csv); primary pass, outside built-up):
 
-**Area.** The 1.2 × 1.2 km window, on a 100 m lattice inside the study area, that maximises the smaller of its
+| Reference | Variant | CEMS flooded (ha) | Detected (ha) | Recall | Precision |
+| :- | :- | -: | -: | -: | -: |
+| AOI01 Sentinel-2 | pre-fixed: traces count as dry | 10,208 | 4,942 | 0.481 | 0.993 |
+| | A: traces left out of scoring | 10,208 | 4,934 | 0.481 | 0.995 |
+| | B: traces count as flooded | 18,718 | 4,942 | 0.263 | 0.995 |
+| | C: new Turia channel masked | 10,105 | 4,893 | 0.481 | 0.994 |
+| AOI03 Horta Sud | pre-fixed | 52 | 45 | 0.121 | 0.139 |
+| | A | 52 | 43 | 0.121 | 0.145 |
+| | B | 1,286 | 45 | 0.006 | 0.184 |
+| | C | 52 | 9 | 0.121 | **0.665** |
+| AOI04 Algemesí | pre-fixed | 434 | 37 | 0.079 | 0.924 |
+| | A | 434 | 37 | 0.079 | 0.933 |
+| | B | 702 | 37 | 0.050 | 0.933 |
+| | C | 434 | 37 | 0.079 | 0.924 |
+
+- *CEMS classes.* The `notation` attribute of every EMSR773 delineation separates **Flooded area** (standing water
+  at image time) from **Flood trace** (where water had been: mud, debris, drained ground). The pre-fixed scores
+  already use standing water alone as positives and count traces as dry. Leaving traces out instead (A) changes
+  precision by 0.01 at most, and counting them as flooded (B) halves recall against AOI01, because 8,510 ha of
+  traces outside built-up areas had drained before the radar pass. Standing water is the right reference for a
+  radar map; traces are not.
+- *Turia channel.* The new Turia channel (the Plan Sur diversion, 1969) is an engineered watercourse with a dry
+  concrete and gravel bed that carried water after the storm. Masking it (OpenStreetMap river-water polygons
+  connected to the one named "Nuevo Cauce del Turia", 179 ha, plus a 10 m buffer; variant C) raises precision in
+  Horta Sud from 0.139 to 0.665: 36 of the 45 ha detected there lay in the channel. It changes nothing elsewhere.
+  A pre-event mask of engineered channels would be a reasonable addition to the fixed rules in future work; it is
+  not applied to the headline results here.
+
+### Part 2: buildings, a calibration box and a test box
+
+**Test box.** The 1.2 × 1.2 km window, on a 100 m lattice inside the study area, that maximises the smaller of its
 detected-flood share and its built-up share. The rule was set before any building data was downloaded. It picked
 the southern edge of Sollana (39.270° N, 0.379° W): rice paddies (32% detected flood), the AP-7 motorway, an
-industrial estate and the edge of the town (28% built-up).
+industrial estate and the edge of the town (28% built-up). Catastro has 190 buildings in it.
 
-**Model.** `building_footprints_usa.pth` from the [geoai](https://github.com/opengeos/geoai) package
-(Mask R-CNN ResNet-50-FPN, MIT licence), run with plain torchvision on CPU: 25 chips of 512 px, 63 s. It ran with
-the package's default thresholds, unchanged. The input was the PNOA orthophoto (flown June 2024, 25 cm),
-averaged to 60 cm, because the authors' training example uses NAIP RGB. Downloads for this part: the CPU
-PyTorch wheels (128 MB), the weights (176 MB) and the orthophoto for the box (44 MB as stored).
+**First round (kept as run).** The geoai `building_footprints_usa.pth` model (Mask R-CNN ResNet-50-FPN, MIT
+licence), run once with the package defaults on the PNOA orthophoto averaged to 60 cm: 33 buildings found,
+11 matching Catastro at IoU ≥ 0.5 (object precision 0.333, recall 0.058, F1 0.099, pixel IoU 0.052;
+[`outputs/phase2_agreement.json`](outputs/phase2_agreement.json)). One run on one box, with one setting, so it
+says little about what such models can do here. The second round was designed to answer that.
 
-**Validation against Catastro** (building footprints clipped to the box, one-to-one matching at IoU ≥ 0.5;
-[`outputs/phase2_agreement.json`](outputs/phase2_agreement.json)):
+**Second round: calibrate, then test once.** The rules in `phase2_calibration` of [`config.yml`](config.yml) were
+written, and their SHA-256 recorded at 2026-11-27 22:22:27 UTC
+([`outputs/preregistration_part2.json`](outputs/preregistration_part2.json)), before the calibration box was chosen,
+before any model ran on it and before any score. `phase2_calibrate.py score` and `test` refuse to run if they change.
 
-| | Catastro | Model | Matched | Precision | Recall | F1 | Pixel IoU |
+- *Calibration box:* the same window rule, with the extra condition that its centre lies at least 5 km from
+  Sollana's. It picked Pinedo, a beach village in València municipality just south of the new Turia channel's
+  mouth (39.420° N, 0.342° W, 16.9 km from Sollana): terraced houses and a few large buildings (24% built-up), with
+  rice fields to the west and south (53% paddy, 28% of the box detected as flood). 450 Catastro buildings touch
+  it (445 after clipping to the box); the PNOA orthophoto there was flown in May 2024.
+- *Candidates:* the geoai Mask R-CNN at 0.3, 0.6 and 1.0 m (its training resolution is not documented; its authors'
+  example uses NAIP RGB, which is 0.6 m since 2018 and 1 m before) with detection confidence 0.3, 0.5 and 0.7; and a
+  UNet++ with an EfficientNet-B4 encoder trained on the WHU aerial building dataset at 0.3 m
+  ([giswqs/whu-building-unetplusplus-efficientnet-b4](https://huggingface.co/giswqs/whu-building-unetplusplus-efficientnet-b4),
+  Apache-2.0) at 0.3 and 0.6 m, with building-probability thresholds 0.3, 0.5 and 0.7. Both run on CPU with plain
+  PyTorch (the WHU model through segmentation-models-pytorch), inputs scaled by 1/255 as in their authors' inference
+  code, 512-pixel windows with 25% (Mask R-CNN) or 50% (UNet++) overlap, and polygons under 20 m² dropped.
+  Downloads for this part: the CPU PyTorch wheels (128 MB), the two weight files (176 MB and 84 MB) and the two
+  orthophotos (91 MB as stored), well under the 2 GB set as a limit.
+- *Choice:* highest object-level F1 against Catastro on the calibration box (one-to-one matches at IoU ≥ 0.5); ties
+  go to the higher pixel IoU, then the coarser resolution. The chosen setting is then run **once** on Sollana.
+- *Exposure:* buildings touching, and within 10 m of, three extents: the Sentinel-1 flood extent, the CEMS
+  "Flooded area" polygons, and CEMS "Flooded area" or "Flood trace" (AOI01, 30-31 October imagery), from Catastro
+  and from the model separately.
+
+### What Part 2 found
+
+**Checked against cadastral footprints, off-the-shelf building models undercounted buildings in these towns by
+about three quarters.** The setting chosen on the calibration box found 115 of 445 Catastro buildings at Pinedo and
+47 of 190 at Sollana, and matched far fewer one-to-one. The numbers follow, then the reasons (attached housing,
+small structures, training imagery from other continents), then what would fix it: fine-tuning on Catastro's own
+footprints, which are free for the whole country, with expert checking of the result.
+
+**Calibration** ([`outputs/phase2_calibration.csv`](outputs/phase2_calibration.csv); Pinedo, 445 Catastro
+buildings after clipping, CPU times in [`outputs/phase2_calibration_runtime.json`](outputs/phase2_calibration_runtime.json)):
+
+| Model | Resolution | Threshold | Buildings found | Matched | Object precision | Object recall | Object F1 | Pixel IoU | Pixel recall |
+| :- | -: | -: | -: | -: | -: | -: | -: | -: | -: |
+| Mask R-CNN (geoai) | 0.3 m | 0.3 | 310 | 27 | 0.087 | 0.061 | 0.072 | 0.103 | 0.112 |
+| | 0.3 m | 0.5 | 253 | 22 | 0.087 | 0.049 | 0.063 | 0.087 | 0.093 |
+| | 0.3 m | 0.7 | 207 | 19 | 0.092 | 0.043 | 0.058 | 0.071 | 0.075 |
+| | **0.6 m** | **0.3** | 115 | 21 | 0.183 | 0.047 | **0.075** | 0.105 | 0.116 |
+| | 0.6 m | 0.5 | 91 | 20 | 0.220 | 0.045 | 0.075 | 0.081 | 0.088 |
+| | 0.6 m | 0.7 | 73 | 18 | 0.247 | 0.040 | 0.069 | 0.067 | 0.073 |
+| | 1.0 m | 0.3 | 37 | 7 | 0.189 | 0.016 | 0.029 | 0.080 | 0.093 |
+| | 1.0 m | 0.5 | 26 | 5 | 0.192 | 0.011 | 0.021 | 0.053 | 0.059 |
+| | 1.0 m | 0.7 | 21 | 4 | 0.190 | 0.009 | 0.017 | 0.051 | 0.057 |
+| UNet++ (WHU) | 0.3 m | 0.3 | 252 | 22 | 0.087 | 0.049 | 0.063 | **0.389** | **0.445** |
+| | 0.3 m | 0.5 | 246 | 21 | 0.085 | 0.047 | 0.061 | 0.360 | 0.402 |
+| | 0.3 m | 0.7 | 222 | 22 | 0.099 | 0.049 | 0.066 | 0.328 | 0.359 |
+| | 0.6 m | 0.3 | 190 | 15 | 0.079 | 0.034 | 0.047 | 0.325 | 0.372 |
+| | 0.6 m | 0.5 | 152 | 16 | 0.105 | 0.036 | 0.054 | 0.296 | 0.328 |
+| | 0.6 m | 0.7 | 146 | 14 | 0.096 | 0.031 | 0.047 | 0.266 | 0.288 |
+
+The rule chose **Mask R-CNN at 0.6 m, threshold 0.3** (F1 0.075; the 0.5 threshold ties on F1 and loses on
+pixel IoU). No setting of either model reaches an object F1 of 0.08. The two models fail in different ways: the
+Mask R-CNN finds few buildings at all (pixel recall 0.12), while the UNet++ delineates the built mass far better
+(pixel IoU 0.39, pixel recall 0.45) but merges whole terraces into one polygon, so almost none of its polygons
+matches one Catastro building. A pixel-IoU criterion would have chosen the UNet++; the object criterion was fixed
+in advance because the task is to count buildings, and it was kept.
+
+**Test, Sollana, scored once** ([`outputs/phase2_test.json`](outputs/phase2_test.json)):
+
+| | Catastro | Model | Matched | Object precision | Object recall | Object F1 | Pixel IoU |
 | :- | -: | -: | -: | -: | -: | -: | -: |
-| Buildings | 190 | 33 | 11 | 0.333 | 0.058 | 0.099 | 0.052 |
+| First round (0.6 m, threshold 0.5, package defaults) | 190 | 33 | 11 | 0.333 | 0.058 | 0.099 | 0.052 |
+| Second round (chosen on Pinedo: 0.6 m, threshold 0.3) | 190 | 47 | 15 | 0.319 | 0.079 | 0.127 | 0.082 |
 
-Typical errors: the model misses the attached, terraced houses of the town centre and the large warehouses of the
-industrial estate (157 of the 179 missed buildings have no model polygon on them at all; residential recall is
-0.052, industrial 0.062). Its false alarms include a sports court, a bare plot and tree clumps (6 polygons touch
-no Catastro building). Matched buildings are larger (median 337 m²) than missed ones (148 m²). An off-the-shelf
-model trained on US imagery does not transfer to Spanish towns without local fine-tuning and expert checking.
+**Why the counts are low.** On the test box the chosen model finds 47 of 190 Catastro buildings, 15 of them well
+enough to match; 146 of the 175 missed buildings have no model polygon on them at all, and recall is 0.078 for both
+residential and industrial buildings. Calibration raised F1 from 0.099 to 0.127, no more. The reasons, as far as
+the data show them:
 
-**Buildings in the Sentinel-1 flood extent** ([`outputs/phase2_exposure.csv`](outputs/phase2_exposure.csv)).
-The rule set in advance (within 10 m, one radar pixel, of the detected extent) gives **0 buildings from
-Catastro and 0 from the model**: the detected water lies in the paddies south of the motorway, and the nearest
-Catastro building is 10.9 m away. Counting by distance, which was added after that result and only describes it:
+- *Attached housing.* Catastro records one building per parcel, so a terrace of ten houses is ten footprints with a
+  shared roofline. The Mask R-CNN, whose authors' example is NAIP imagery of US housing, rarely fires on a terrace
+  or a large flat-roofed warehouse; the UNet++ sees them but returns the block, not the houses. Neither was shown
+  Mediterranean towns in training (the WHU aerial set is imagery of Christchurch, New Zealand, per Ji et al. 2019).
+- *Small structures.* 43 of the missed buildings are under 100 m² (sheds, garages, pump houses). Matched buildings
+  are larger (median 214 m²) than missed ones (148 m²).
+- *Resolution.* The Mask R-CNN collapses at 1 m and gains little at 0.3 m over 0.6 m; the UNet++ is best at its
+  training resolution, 0.3 m.
+- *False alarms* are few at this threshold: 10 of the 32 unmatched model polygons touch no Catastro building
+  (a sports court, bare plots, tree clumps); the rest overlap buildings without reaching IoU 0.5.
 
-| Distance from the detected flood extent | Catastro | Model |
-| :- | -: | -: |
-| 25 m | 5 | 0 |
-| 50 m | 10 | 4 |
-| 100 m | 13 | 6 |
-| 250 m | 45 | 14 |
+**What would fix it.** Fine-tuning either model on local labels: Catastro's INSPIRE buildings service provides
+footprints free for the whole country, so a training set for Valencian towns costs nothing but compute, and the
+result would need expert checking against the orthophoto, as in operational practice. Until then an off-the-shelf
+model is not a usable building count here. Fine-tuning is outside this repository's scope.
 
-Within 250 m the model counts 14 buildings and Catastro 45, so exposure counted from this model would be far too
-low. The radar rule is also unlikely to flag water within a pixel or two of a building (bright walls and the 5 × 5
-filter), so exposure from radar alone undercounts too.
+**Buildings in the flood extents** ([`outputs/phase2_test_exposure.csv`](outputs/phase2_test_exposure.csv)). In the
+Sollana box the Sentinel-1 extent is 45.6 ha; the CEMS "Flooded area" there, all of it drawn from the Sentinel-2
+scene of 31 October 10:51 UTC, is 66.6 ha; with the "Flood trace" polygons (from Landsat-8, 30 October) it is
+100.9 ha.
 
-![PNOA orthophoto of the Sollana box with the Sentinel-1 flood extent, Catastro footprints and the model's buildings](outputs/phase2_buildings.jpg)
+| Extent | Rule | Catastro | Model |
+| :- | :- | -: | -: |
+| Sentinel-1, 31 Oct 18:02 UTC | touches | 0 | 0 |
+| | within 10 m | 0 | 1 |
+| CEMS "Flooded area", Sentinel-2 31 Oct 10:51 UTC | touches | 9 | 3 |
+| | within 10 m | 10 | 4 |
+| CEMS "Flooded area" or "Flood trace" (Landsat-8, 30 Oct) | touches | 23 | 11 |
+| | within 10 m | 29 | 14 |
+| Sentinel-1, distance bands (descriptive, added after the first-round result) | within 25 m | 5 | 1 |
+| | within 50 m | 10 | 5 |
+| | within 100 m | 13 | 8 |
+| | within 250 m | 45 | 21 |
+
+By the radar pass the water had left the buildings: no Catastro building touches the Sentinel-1 extent, against
+nine in standing water on the CEMS image seven hours earlier and 23 in water or traces. Counted from the model
+instead of Catastro, each of those figures is a third to a half as large. Both effects point the same way: radar
+alone, two days after a flash flood, undercounts exposed buildings, and an unvalidated model undercounts them again.
+
+*Built-up area inside the CEMS standing water (post-hoc, added after the test at the reviewer's request;
+[`outputs/phase2_posthoc_area.csv`](outputs/phase2_posthoc_area.csv)).* Counting footprint area instead of
+buildings, and adding the UNet++ at its best pixel-IoU setting (0.3 m, probability 0.3), which was never run on
+Sollana before this:
+
+| Source | Footprint in the box (m²) | Inside CEMS "Flooded area" (m²) | Inside "Flooded area" or "Flood trace" (m²) |
+| :- | -: | -: | -: |
+| Catastro | 101,032 | 728 | 7,455 |
+| Mask R-CNN, chosen setting | 14,291 | 324 | 2,335 |
+| UNet++, 0.3 m, 0.3 (post-hoc) | 59,849 | 21 | 1,653 |
+
+Over the whole box the UNet++ recovers 59% of Catastro's footprint area (the Mask R-CNN 14%), but inside the
+standing water it finds almost none of it: the structures there are small, isolated farm buildings in the paddies,
+which it misses, while it does well on the dense town. Area exposure from either model would be a fraction of
+Catastro's: 44% and 3% inside the standing water, 31% and 22% inside water or traces, on footprints that total
+less than a hectare.
+
+![Calibration box at Pinedo and test box at Sollana: PNOA orthophotos with Catastro footprints, model buildings, the Sentinel-1 flood extent and the CEMS outline](outputs/phase2_buildings.jpg)
 
 ### Part 3: the web map
 
@@ -179,8 +312,8 @@ filter), so exposure from radar alone undercounts too.
 inlined, 1.78 MB) and two Web Mercator PNG overlays of the radar (about 19 m pixels). The folder is 5.74 MB in all.
 It needs no server and no API key, and it works from a local file or in an iframe. The basemap is
 OpenStreetMap, with attribution. An optional URL hash sets the start view and the handle: `index.html#12/39.40/-0.40/50`
-(zoom/lat/lon/handle %). Catastro footprints are not on the page (see licences); the model's buildings are, marked
-by whether they match one.
+(zoom/lat/lon/handle %). Catastro footprints are not on the page (see licences); the model's buildings from the Sollana test run are,
+marked by whether they match one.
 
 ## Quick start
 
@@ -208,8 +341,9 @@ python scripts/phase1.py validate      # checks the recorded rules hash first
 python scripts/phase1.py summary
 python scripts/phase1.py diagnose
 python scripts/phase1.py figure
-pip install -r requirements-model.txt  # CPU PyTorch, Part 2 only
-for s in box pnoa catastro model validate figure; do python scripts/phase2.py $s; done
+pip install -r requirements-model.txt  # CPU PyTorch and segmentation-models-pytorch, Part 2 only
+for s in box pnoa catastro model validate; do python scripts/phase2.py $s; done          # first round
+for s in box fetch prereg run score test figure posthoc; do python scripts/phase2_calibrate.py $s; done   # second round
 python scripts/phase3.py build
 python scripts/phase3.py screenshot    # needs Edge or Chrome
 ```
@@ -255,8 +389,8 @@ CI runs ruff, pytest and the Docker build on every push and pull request, with n
   deliberately flooded paddies as flood, and its first Horta Sud delineation shows little standing water.
 - **Land cover** is from 2018 (CORINE, 100 m) and 2021 (WorldCover). The thresholds are rules of thumb for VV,
   set in advance, not tuned to this event.
-- **The building model** was run off the shelf on one 1.44 km² box; its scores are for that box only. Catastro
-  records some buildings that are not visible on the June 2024 image.
+- **The building models** were run off the shelf, chosen on one 1.44 km² box and tested on another; the scores
+  hold for those boxes. Catastro records some buildings that are not visible on the 2024 orthophotos.
 
 **Earth Engine cost.** 0.277 EECU-hours measured with `ee.profilePrinting` for every request
 ([`outputs/ee_cost_log.csv`](outputs/ee_cost_log.csv)), against a cap of 3. A few small metadata queries made

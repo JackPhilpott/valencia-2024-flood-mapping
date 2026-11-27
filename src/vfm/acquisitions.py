@@ -129,3 +129,39 @@ def search_windows(onset: datetime, days_before: int, days_after: int, compare_y
     start, end = onset - timedelta(days=days_before), onset + timedelta(days=days_after)
     shift = same_date_in(compare_year, onset) - onset
     return [(start + shift, end + shift), (start, end)]
+
+
+def plan_recession(
+    passes: list[Pass],
+    onset: datetime,
+    end: datetime,
+    baseline_count: int,
+    compare_year: int,
+    min_coverage: float = 0.5,
+) -> list[OrbitPlan]:
+    """One plan per post-event pass (not only the first) up to `end`, with the same pre-event baseline and the
+    same comparison-year bracketing as plan_orbits. Added for the recession series; the detection rules are unchanged."""
+    plans = []
+    for orbit in sorted({p.orbit for p in passes}):
+        own = [p for p in passes if p.orbit == orbit and p.coverage >= min_coverage]
+        after = [p for p in own if onset < p.time < end]
+        if not after:
+            continue
+        baseline = preceding(own, onset, baseline_count)
+        in_year = [p for p in own if p.time.year == compare_year]
+        for post in after:
+            compare = [
+                PairPlan(post=c, baseline=preceding(own, c.time, baseline_count))
+                for c in bracketing(in_year, same_date_in(compare_year, post.time))
+            ]
+            plans.append(
+                OrbitPlan(
+                    orbit=orbit,
+                    direction=post.direction,
+                    event=PairPlan(post=post, baseline=baseline),
+                    hours_after_onset=round((post.time - onset).total_seconds() / 3600, 1),
+                    mapped=True,
+                    compare=compare,
+                )
+            )
+    return sorted(plans, key=lambda p: p.event.post.time)

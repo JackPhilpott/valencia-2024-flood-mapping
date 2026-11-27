@@ -1,0 +1,21 @@
+extent,source,rule,buildings,in_extent,footprint_m2
+Sentinel-1 flood extent (31 Oct 18:02 UTC),Catastro,touches,190,0,0.0
+Sentinel-1 flood extent (31 Oct 18:02 UTC),Catastro,within 10 m,190,0,0.0
+Sentinel-1 flood extent (31 Oct 18:02 UTC),model,touches,47,0,0.0
+Sentinel-1 flood extent (31 Oct 18:02 UTC),model,within 10 m,47,1,554.4
+CEMS 'Flooded area' (31 Oct),Catastro,touches,190,9,10241.4
+CEMS 'Flooded area' (31 Oct),Catastro,within 10 m,190,10,10394.3
+CEMS 'Flooded area' (31 Oct),model,touches,47,3,979.2
+CEMS 'Flooded area' (31 Oct),model,within 10 m,47,4,1494.7
+CEMS 'Flooded area' or 'Flood trace',Catastro,touches,190,23,31152.7
+CEMS 'Flooded area' or 'Flood trace',Catastro,within 10 m,190,29,41104.5
+CEMS 'Flooded area' or 'Flood trace',model,touches,47,11,3930.8
+CEMS 'Flooded area' or 'Flood trace',model,within 10 m,47,14,6352.6
+Sentinel-1 flood extent (31 Oct 18:02 UTC),Catastro,"within 25 m (descriptive, added after the first-round result)",190,5,1229.0
+Sentinel-1 flood extent (31 Oct 18:02 UTC),Catastro,"within 50 m (descriptive, added after the first-round result)",190,10,2697.0
+Sentinel-1 flood extent (31 Oct 18:02 UTC),Catastro,"within 100 m (descriptive, added after the first-round result)",190,13,4797.4
+Sentinel-1 flood extent (31 Oct 18:02 UTC),Catastro,"within 250 m (descriptive, added after the first-round result)",190,45,39185.9
+Sentinel-1 flood extent (31 Oct 18:02 UTC),model,"within 25 m (descriptive, added after the first-round result)",47,1,554.4
+Sentinel-1 flood extent (31 Oct 18:02 UTC),model,"within 50 m (descriptive, added after the first-round result)",47,5,1699.2
+Sentinel-1 flood extent (31 Oct 18:02 UTC),model,"within 100 m (descriptive, added after the first-round result)",47,8,2493.0
+Sentinel-1 flood extent (31 Oct 18:02 UTC),model,"within 250 m (descriptive, added after the first-round result)",47,21,6941.5

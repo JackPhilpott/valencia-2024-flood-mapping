@@ -1,0 +1,97 @@
+orbit,reference,variant,stratum,ref_flooded_ha,detected_ha,tp_ha,recall,precision,fp_in_trace_share
+103,"AOI01 Valencia province, Sentinel-2 part",pre-fixed: flood traces count as dry,outside built-up,10207.68,4942.23,4909.15,0.4809271058653876,0.9933066652098345,0.2593712212817412
+103,"AOI01 Valencia province, Sentinel-2 part",pre-fixed: flood traces count as dry,other non-urban,894.85,152.41,128.77,0.14390121249371404,0.8448920674496424,0.24746192893401014
+103,"AOI01 Valencia province, Sentinel-2 part",pre-fixed: flood traces count as dry,rice paddies,9312.83,4789.82,4780.38,0.5133112061532317,0.9980291534963736,0.2891949152542373
+103,"AOI01 Valencia province, Sentinel-2 part",pre-fixed: flood traces count as dry,built-up,66.97,14.87,12.44,0.18575481558906973,0.8365837256220578,0.15637860082304528
+103,"AOI01 Valencia province, Sentinel-2 part",A (post-hoc): flood traces left out of scoring,outside built-up,10207.68,4933.65,4909.15,0.4809271058653876,0.9950341025407153,0.0
+103,"AOI01 Valencia province, Sentinel-2 part",A (post-hoc): flood traces left out of scoring,other non-urban,894.85,146.56,128.77,0.14390121249371404,0.8786162663755459,0.0
+103,"AOI01 Valencia province, Sentinel-2 part",A (post-hoc): flood traces left out of scoring,rice paddies,9312.83,4787.09,4780.38,0.5133112061532317,0.9985983133803626,0.0
+103,"AOI01 Valencia province, Sentinel-2 part",A (post-hoc): flood traces left out of scoring,built-up,66.97,14.49,12.44,0.18575481558906973,0.8585231193926847,0.0
+103,"AOI01 Valencia province, Sentinel-2 part",B (post-hoc): flood traces count as flooded,outside built-up,18718.03,4942.23,4917.73,0.26272690021332373,0.9950427236288072,0.0
+103,"AOI01 Valencia province, Sentinel-2 part",B (post-hoc): flood traces count as flooded,other non-urban,8867.07,152.41,134.62,0.015182016156407923,0.8832753756315203,0.0
+103,"AOI01 Valencia province, Sentinel-2 part",B (post-hoc): flood traces count as flooded,rice paddies,9850.96,4789.82,4783.11,0.48554760145204123,0.9985991122839689,0.0
+103,"AOI01 Valencia province, Sentinel-2 part",B (post-hoc): flood traces count as flooded,built-up,2531.78,14.87,12.82,0.005063631121187465,0.8621385339609953,0.0
+103,"AOI01 Valencia province, Sentinel-2 part",C (post-hoc): new Turia channel masked,outside built-up,10104.62,4893.07,4863.7,0.4813342807547439,0.9939976333876278,0.1967994552264215
+103,"AOI01 Valencia province, Sentinel-2 part",C (post-hoc): new Turia channel masked,other non-urban,791.86,103.25,83.32,0.10522061980653145,0.8069733656174334,0.15303562468640242
+103,"AOI01 Valencia province, Sentinel-2 part",C (post-hoc): new Turia channel masked,rice paddies,9312.76,4789.82,4780.38,0.5133150644921591,0.9980291534963736,0.2891949152542373
+103,"AOI01 Valencia province, Sentinel-2 part",C (post-hoc): new Turia channel masked,built-up,59.85,13.04,11.02,0.18412698412698414,0.8450920245398773,0.0891089108910891
+103,AOI03 Horta Sud,pre-fixed: flood traces count as dry,outside built-up,51.74,45.09,6.25,0.12079628913799768,0.13861166555777335,0.052780638516992794
+103,AOI03 Horta Sud,pre-fixed: flood traces count as dry,other non-urban,37.36,39.9,1.19,0.03185224839400428,0.02982456140350877,0.049599586670111086
+103,AOI03 Horta Sud,pre-fixed: flood traces count as dry,rice paddies,14.38,5.19,5.06,0.3518776077885953,0.9749518304431599,1.0
+103,AOI03 Horta Sud,pre-fixed: flood traces count as dry,built-up,5.75,2.73,0.0,0.0,0.0,0.003663003663003663
+103,AOI03 Horta Sud,A (post-hoc): flood traces left out of scoring,outside built-up,51.74,43.04,6.25,0.12079628913799768,0.14521375464684014,0.0
+103,AOI03 Horta Sud,A (post-hoc): flood traces left out of scoring,other non-urban,37.36,37.98,1.19,0.03185224839400428,0.031332280147446025,0.0
+103,AOI03 Horta Sud,A (post-hoc): flood traces left out of scoring,rice paddies,14.38,5.06,5.06,0.3518776077885953,1.0,
+103,AOI03 Horta Sud,A (post-hoc): flood traces left out of scoring,built-up,5.75,2.72,0.0,0.0,0.0,0.0
+103,AOI03 Horta Sud,B (post-hoc): flood traces count as flooded,outside built-up,1286.14,45.09,8.3,0.006453418756900493,0.184076291860723,0.0
+103,AOI03 Horta Sud,B (post-hoc): flood traces count as flooded,other non-urban,1263.44,39.9,3.11,0.002461533590831381,0.07794486215538847,0.0
+103,AOI03 Horta Sud,B (post-hoc): flood traces count as flooded,rice paddies,22.7,5.19,5.19,0.2286343612334802,1.0,
+103,AOI03 Horta Sud,B (post-hoc): flood traces count as flooded,built-up,449.54,2.73,0.01,2.2244961516216577e-05,0.003663003663003663,0.0
+103,AOI03 Horta Sud,C (post-hoc): new Turia channel masked,outside built-up,51.74,9.4,6.25,0.12079628913799768,0.6648936170212766,0.273015873015873
+103,AOI03 Horta Sud,C (post-hoc): new Turia channel masked,other non-urban,37.36,4.21,1.19,0.03185224839400428,0.2826603325415677,0.24172185430463577
+103,AOI03 Horta Sud,C (post-hoc): new Turia channel masked,rice paddies,14.38,5.19,5.06,0.3518776077885953,0.9749518304431599,1.0
+103,AOI03 Horta Sud,C (post-hoc): new Turia channel masked,built-up,5.75,1.72,0.0,0.0,0.0,0.0
+103,AOI04 Algemesí,pre-fixed: flood traces count as dry,outside built-up,434.29,37.3,34.45,0.07932487508346957,0.9235924932975871,0.12631578947368421
+103,AOI04 Algemesí,pre-fixed: flood traces count as dry,other non-urban,433.53,37.03,34.18,0.07884114132816644,0.9230353767215771,0.12631578947368421
+103,AOI04 Algemesí,pre-fixed: flood traces count as dry,rice paddies,0.76,0.27,0.27,0.35526315789473684,1.0,
+103,AOI04 Algemesí,pre-fixed: flood traces count as dry,built-up,4.85,0.0,0.0,0.0,,
+103,AOI04 Algemesí,A (post-hoc): flood traces left out of scoring,outside built-up,434.29,36.94,34.45,0.07932487508346957,0.9325933946940985,0.0
+103,AOI04 Algemesí,A (post-hoc): flood traces left out of scoring,other non-urban,433.53,36.67,34.18,0.07884114132816644,0.932097082083447,0.0
+103,AOI04 Algemesí,A (post-hoc): flood traces left out of scoring,rice paddies,0.76,0.27,0.27,0.35526315789473684,1.0,
+103,AOI04 Algemesí,A (post-hoc): flood traces left out of scoring,built-up,4.85,0.0,0.0,0.0,,
+103,AOI04 Algemesí,B (post-hoc): flood traces count as flooded,outside built-up,701.66,37.3,34.81,0.04961092266909899,0.9332439678284182,0.0
+103,AOI04 Algemesí,B (post-hoc): flood traces count as flooded,other non-urban,700.9,37.03,34.54,0.04927949778855757,0.9327572238725358,0.0
+103,AOI04 Algemesí,B (post-hoc): flood traces count as flooded,rice paddies,0.76,0.27,0.27,0.35526315789473684,1.0,
+103,AOI04 Algemesí,B (post-hoc): flood traces count as flooded,built-up,237.41,0.0,0.0,0.0,,
+103,AOI04 Algemesí,C (post-hoc): new Turia channel masked,outside built-up,434.29,37.3,34.45,0.07932487508346957,0.9235924932975871,0.12631578947368421
+103,AOI04 Algemesí,C (post-hoc): new Turia channel masked,other non-urban,433.53,37.03,34.18,0.07884114132816644,0.9230353767215771,0.12631578947368421
+103,AOI04 Algemesí,C (post-hoc): new Turia channel masked,rice paddies,0.76,0.27,0.27,0.35526315789473684,1.0,
+103,AOI04 Algemesí,C (post-hoc): new Turia channel masked,built-up,4.85,0.0,0.0,0.0,,
+110,"AOI01 Valencia province, Sentinel-2 part",pre-fixed: flood traces count as dry,outside built-up,10200.18,4269.38,4233.97,0.4150877729608693,0.9917060556802159,0.5447613668455239
+110,"AOI01 Valencia province, Sentinel-2 part",pre-fixed: flood traces count as dry,other non-urban,893.75,158.14,131.81,0.14747972027972028,0.8335019602883521,0.5180402582605393
+110,"AOI01 Valencia province, Sentinel-2 part",pre-fixed: flood traces count as dry,rice paddies,9306.43,4111.24,4102.16,0.44078771344113693,0.9977914205933003,0.6222466960352423
+110,"AOI01 Valencia province, Sentinel-2 part",pre-fixed: flood traces count as dry,built-up,66.97,14.55,10.84,0.16186352097954307,0.7450171821305842,0.5660377358490566
+110,"AOI01 Valencia province, Sentinel-2 part",A (post-hoc): flood traces left out of scoring,outside built-up,10200.18,4250.09,4233.97,0.4150877729608693,0.9962071391429358,0.0
+110,"AOI01 Valencia province, Sentinel-2 part",A (post-hoc): flood traces left out of scoring,other non-urban,893.75,144.5,131.81,0.14747972027972028,0.9121799307958478,0.0
+110,"AOI01 Valencia province, Sentinel-2 part",A (post-hoc): flood traces left out of scoring,rice paddies,9306.43,4105.59,4102.16,0.44078771344113693,0.9991645536938661,0.0
+110,"AOI01 Valencia province, Sentinel-2 part",A (post-hoc): flood traces left out of scoring,built-up,66.97,12.45,10.84,0.16186352097954307,0.8706827309236947,0.0
+110,"AOI01 Valencia province, Sentinel-2 part",B (post-hoc): flood traces count as flooded,outside built-up,18709.97,4269.38,4253.26,0.22732585888699983,0.9962242761244021,0.0
+110,"AOI01 Valencia province, Sentinel-2 part",B (post-hoc): flood traces count as flooded,other non-urban,8865.74,158.14,145.45,0.016405849934692424,0.9197546477804477,0.0
+110,"AOI01 Valencia province, Sentinel-2 part",B (post-hoc): flood traces count as flooded,rice paddies,9844.23,4111.24,4107.81,0.41728098591763907,0.9991657018320507,0.0
+110,"AOI01 Valencia province, Sentinel-2 part",B (post-hoc): flood traces count as flooded,built-up,2531.78,14.55,12.94,0.005111028604381108,0.8893470790378006,0.0
+110,"AOI01 Valencia province, Sentinel-2 part",C (post-hoc): new Turia channel masked,outside built-up,10097.12,4193.77,4169.54,0.41294349279794634,0.9942223822479536,0.4156004952538176
+110,"AOI01 Valencia province, Sentinel-2 part",C (post-hoc): new Turia channel masked,other non-urban,790.76,82.53,67.38,0.0852091658657494,0.816430388949473,0.29174917491749175
+110,"AOI01 Valencia province, Sentinel-2 part",C (post-hoc): new Turia channel masked,rice paddies,9306.36,4111.24,4102.16,0.4407910289307527,0.9977914205933003,0.6222466960352423
+110,"AOI01 Valencia province, Sentinel-2 part",C (post-hoc): new Turia channel masked,built-up,59.85,10.53,8.78,0.1467000835421888,0.8338081671415005,0.32
+110,AOI03 Horta Sud,pre-fixed: flood traces count as dry,outside built-up,51.74,72.28,4.64,0.08967916505604948,0.06419479800774765,0.06667652276759314
+110,AOI03 Horta Sud,pre-fixed: flood traces count as dry,other non-urban,37.36,68.59,1.13,0.03024625267665953,0.01647470476745881,0.06463089238067003
+110,AOI03 Horta Sud,pre-fixed: flood traces count as dry,rice paddies,14.38,3.69,3.51,0.24408901251738527,0.9512195121951219,0.8333333333333334
+110,AOI03 Horta Sud,pre-fixed: flood traces count as dry,built-up,5.75,5.37,0.0,0.0,0.0,0.035381750465549346
+110,AOI03 Horta Sud,A (post-hoc): flood traces left out of scoring,outside built-up,51.74,67.77,4.64,0.08967916505604948,0.06846687324774973,0.0
+110,AOI03 Horta Sud,A (post-hoc): flood traces left out of scoring,other non-urban,37.36,64.23,1.13,0.03024625267665953,0.017593025066168458,0.0
+110,AOI03 Horta Sud,A (post-hoc): flood traces left out of scoring,rice paddies,14.38,3.54,3.51,0.24408901251738527,0.9915254237288136,0.0
+110,AOI03 Horta Sud,A (post-hoc): flood traces left out of scoring,built-up,5.75,5.18,0.0,0.0,0.0,0.0
+110,AOI03 Horta Sud,B (post-hoc): flood traces count as flooded,outside built-up,1286.13,72.28,9.15,0.00711436635487859,0.12659103486441617,0.0
+110,AOI03 Horta Sud,B (post-hoc): flood traces count as flooded,other non-urban,1263.43,68.59,5.49,0.004345313946953927,0.0800408222772999,0.0
+110,AOI03 Horta Sud,B (post-hoc): flood traces count as flooded,rice paddies,22.7,3.69,3.66,0.16123348017621145,0.991869918699187,0.0
+110,AOI03 Horta Sud,B (post-hoc): flood traces count as flooded,built-up,449.54,5.37,0.19,0.00042265426880811494,0.035381750465549346,0.0
+110,AOI03 Horta Sud,C (post-hoc): new Turia channel masked,outside built-up,51.74,10.28,4.64,0.08967916505604948,0.45136186770428016,0.24468085106382978
+110,AOI03 Horta Sud,C (post-hoc): new Turia channel masked,other non-urban,37.36,6.59,1.13,0.03024625267665953,0.17147192716236723,0.22527472527472528
+110,AOI03 Horta Sud,C (post-hoc): new Turia channel masked,rice paddies,14.38,3.69,3.51,0.24408901251738527,0.9512195121951219,0.8333333333333334
+110,AOI03 Horta Sud,C (post-hoc): new Turia channel masked,built-up,5.75,1.73,0.0,0.0,0.0,0.0
+110,AOI04 Algemesí,pre-fixed: flood traces count as dry,outside built-up,434.29,37.11,35.09,0.08079854475120311,0.9455672325518728,0.17326732673267325
+110,AOI04 Algemesí,pre-fixed: flood traces count as dry,other non-urban,433.53,37.11,35.09,0.08094018868359744,0.9455672325518728,0.17326732673267325
+110,AOI04 Algemesí,pre-fixed: flood traces count as dry,rice paddies,0.76,0.0,0.0,0.0,,
+110,AOI04 Algemesí,pre-fixed: flood traces count as dry,built-up,4.85,0.0,0.0,0.0,,
+110,AOI04 Algemesí,A (post-hoc): flood traces left out of scoring,outside built-up,434.29,36.76,35.09,0.08079854475120311,0.954570184983678,0.0
+110,AOI04 Algemesí,A (post-hoc): flood traces left out of scoring,other non-urban,433.53,36.76,35.09,0.08094018868359744,0.954570184983678,0.0
+110,AOI04 Algemesí,A (post-hoc): flood traces left out of scoring,rice paddies,0.76,0.0,0.0,0.0,,
+110,AOI04 Algemesí,A (post-hoc): flood traces left out of scoring,built-up,4.85,0.0,0.0,0.0,,
+110,AOI04 Algemesí,B (post-hoc): flood traces count as flooded,outside built-up,701.66,37.11,35.44,0.0505087934327167,0.9549986526542711,0.0
+110,AOI04 Algemesí,B (post-hoc): flood traces count as flooded,other non-urban,700.9,37.11,35.44,0.050563561135682694,0.9549986526542711,0.0
+110,AOI04 Algemesí,B (post-hoc): flood traces count as flooded,rice paddies,0.76,0.0,0.0,0.0,,
+110,AOI04 Algemesí,B (post-hoc): flood traces count as flooded,built-up,237.41,0.0,0.0,0.0,,
+110,AOI04 Algemesí,C (post-hoc): new Turia channel masked,outside built-up,434.29,37.11,35.09,0.08079854475120311,0.9455672325518728,0.17326732673267325
+110,AOI04 Algemesí,C (post-hoc): new Turia channel masked,other non-urban,433.53,37.11,35.09,0.08094018868359744,0.9455672325518728,0.17326732673267325
+110,AOI04 Algemesí,C (post-hoc): new Turia channel masked,rice paddies,0.76,0.0,0.0,0.0,,
+110,AOI04 Algemesí,C (post-hoc): new Turia channel masked,built-up,4.85,0.0,0.0,0.0,,
