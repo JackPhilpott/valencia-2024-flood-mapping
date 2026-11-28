@@ -300,6 +300,8 @@ def recession_small_multiples(out_png: Path, grid, panels: list[dict], area: gpd
         ax.set_ylim(ext[2], ext[3])
         ax.set_xticks([])
         ax.set_yticks([])
+        ax.set_xlabel("")
+        ax.set_ylabel("")
         ax.set_aspect("equal")
     for ax in axes[len(panels) :]:
         ax.axis("off")
@@ -358,20 +360,22 @@ def recession_lines(out_png: Path, table, onset, facets: list[tuple[str, str]], 
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
         ax.xaxis.set_major_locator(mdates.DayLocator(interval=4))
     np.atleast_1d(axes)[0].set_ylabel("flooded area, ha", color=TEXT_2, fontsize=9)
-    handles = [
-        Line2D([0], [0], marker="o", color=FLOOD_BLUE, linewidth=0, markersize=7, label="pass covers the whole study area"),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color=FLOOD_BLUE,
-            markerfacecolor="white",
-            linewidth=0,
-            markersize=7,
-            label="pass covers part of it (share in brackets; area is for that part)",
-        ),
-        Line2D([0], [0], color=TEXT_2, linestyle=":", label="event began, 29 Oct 14:30 UTC"),
-    ]
+    handles = [Line2D([0], [0], marker="o", color=FLOOD_BLUE, linewidth=0, markersize=7, label="flooded area at each pass")]
+    if (t["observed_share"] < 0.95).any():
+        handles.append(
+            Line2D(
+                [0],
+                [0],
+                marker="o",
+                color=FLOOD_BLUE,
+                markerfacecolor="white",
+                linewidth=0,
+                markersize=7,
+                label="pass covers part of the area (share in brackets; area is for that part)",
+            )
+        )
+    handles.append(Line2D([0], [0], color=TEXT_2, linestyle=":", label="event began, 29 Oct 14:30 UTC"))
+
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8.5, bbox_to_anchor=(0.5, 0.06))
     fig.text(0.01, 0.006, textwrap.fill(credits, 220), fontsize=6.5, color=TEXT_2, ha="left", va="bottom")
     fig.subplots_adjust(left=0.06, right=0.99, top=0.9, bottom=0.26, wspace=0.25)
