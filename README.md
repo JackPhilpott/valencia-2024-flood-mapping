@@ -42,12 +42,18 @@ steep valleys.
 [`outputs/s1_passes.csv`](outputs/s1_passes.csv). Times are measured from the event time CEMS gives
 (29 October 2024, 14:30 UTC).
 
-| Relative orbit | First pass after the event (UTC) | Local time | Hours after | Covers study area | Used |
+| Relative orbit | First pass after the event (UTC) | Local time | Hours after | Largest slice covers | Used |
 | :- | :- | :- | -: | -: | :- |
 | 103 ascending | 2024-10-31 18:02 | 19:02 CET | 51.5 | 100% | primary map |
 | 110 descending | 2024-11-01 06:02 | 07:02 CET | 63.5 | 59.5% | secondary map |
 | 8 descending | 2024-11-06 06:10 | 07:10 CET | 183.7 | 53.9% | no (more than 72 h) |
 | 30 ascending | 2024-11-07 17:54 | 18:54 CET | 219.4 | 64.9% | no (more than 72 h) |
+
+"Largest slice covers" is the share of the study area inside the largest single scene of the pass, which is what
+the selection rule used. Each pass has two scenes, and together they cover the whole area: the downloaded data show
+100.0% of the area observed on 31 October and 99.9% on 1 November (the rest is scene-edge noise), and
+the recession series below confirms it for the other orbits. The rule therefore excluded nothing, and the "secondary"
+label marks timing, not coverage.
 
 **Detection** ([`src/vfm/detect.py`](src/vfm/detect.py)). Earth Engine only selects the passes and resamples
 them to a 10 m grid (EPSG:25830); every rule runs locally in numpy and counts whole pixels.
@@ -84,7 +90,8 @@ to a radar, so it counts as a negative, and detections inside it are reported on
 validate` refuses to run if they change. Git history cannot show this, because the first commit came later.
 The rules changed three times before validation, and never after:
 
-- the coverage rule for secondary orbits was added once the pass list showed only orbit 103 covers the whole area;
+- the coverage rule for secondary orbits was added once the pass list showed only orbit 103 with a single scene covering
+  the whole area (in fact every orbit covers it with two scenes; see above);
 - the cloud mask for AOI01 was added once Sentinel-2's cloud cover was known;
 - the slope DEM changed from SRTM 30 m to HydroSHEDS after the first detection run. SRTM is a surface model,
   and it marked 20% of built-up pixels and 3% of paddy pixels as steep (buildings, and noisy elevations over the
@@ -113,8 +120,8 @@ Flood extent in the primary pass (orbit 103, 31 Oct 18:02 UTC): **6,418 ha in ri
 | | built-up | 5 | 0 | 0.000 | none flagged |
 
 Without the 2023 rice rule, recall outside built-up against AOI01 would be 0.707 (precision 0.995): the rule
-removes 2,307 ha that CEMS mapped as flooded. Twelve hours later, the secondary pass (orbit 110, 1 Nov 06:02 UTC,
-59.5% of the area) gives recall 0.415 against AOI01, as the water drained further.
+removes 2,307 ha that CEMS mapped as flooded. Twelve hours later, the secondary pass (orbit 110, 1 Nov 06:02 UTC)
+gives recall 0.415 against AOI01, as the water drained further.
 
 **Main disagreements** ([`outputs/phase1_disagreements.csv`](outputs/phase1_disagreements.csv)):
 
@@ -161,6 +168,34 @@ fixed. They are reported here next to the pre-fixed scores and change none of th
   Horta Sud from 0.139 to 0.665: 36 of the 45 ha detected there lay in the channel. It changes nothing elsewhere.
   A pre-event mask of engineered channels would be a reasonable addition to the fixed rules in future work; it is
   not applied to the headline results here.
+
+### How the water receded (added after validation)
+
+Every Sentinel-1 pass over the area from the event to mid-November, run with the same fixed rules: the same pre-event
+baseline for each orbit, the same thresholds and masks, and the same comparison with the bracketing 2023 passes for the
+paddies. **Only the 31 October pass is validated**; the others are the same method applied later, with no reference.
+Each pass covers the whole study area (99.9% or more observed), as the downloaded data show.
+
+| Pass (UTC) | Orbit | Days after | Flooded, all strata (ha) | Rice paddies (ha) | Other non-urban (ha) | Built-up (ha) | Paddy water also seen in 2023, left out (ha) |
+| :- | -: | -: | -: | -: | -: | -: | -: |
+| 31 Oct 18:02 | 103 | 2.1 | 6,657 | 6,418 | 220 | 18 | 2,904 |
+| 1 Nov 06:02 | 110 | 2.6 | 5,691 | 5,461 | 213 | 18 | 3,324 |
+| 6 Nov 06:10 | 8 | 7.7 | 3,498 | 3,384 | 105 | 9 | 2,813 |
+| 7 Nov 17:54 | 30 | 9.1 | 2,366 | 2,266 | 92 | 8 | 3,661 |
+| 12 Nov 18:02 | 103 | 14.1 | 2,291 | 2,161 | 119 | 11 | 3,996 |
+| 13 Nov 06:02 | 110 | 14.6 | 1,921 | 1,790 | 121 | 10 | 3,950 |
+
+![Flooded area per pass, by stratum](outputs/recession_series.png)
+
+![One panel per pass: the flood classes on each date](outputs/recession_maps.png)
+
+The detected extent falls from 6,657 ha two days after the event to 1,921 ha after fifteen, almost all of it in the
+Albufera paddies; outside the paddies it falls from 238 ha to 131 ha. Two cautions. Ascending evening passes (orbits 103,
+30) and descending morning passes (110, 8) look at the ground from opposite sides, so small differences between
+consecutive passes are partly geometry. And the paddies' own autumn flooding starts in November: the "also seen in 2023"
+area that the rule removes grows from 2,904 ha to 3,950 ha,
+so by mid-November the rule is removing water that is both seasonal and still there, and the event extent in the
+paddies is a floor. [`outputs/recession_series.csv`](outputs/recession_series.csv) has every number.
 
 ### Part 2: buildings, a calibration box and a test box
 
@@ -314,6 +349,20 @@ It needs no server and no API key, and it works from a local file or in an ifram
 OpenStreetMap, with attribution. An optional URL hash sets the start view and the handle: `index.html#12/39.40/-0.40/50`
 (zoom/lat/lon/handle %). Catastro footprints are not on the page (see licences); the model's buildings from the Sollana test run are,
 marked by whether they match one.
+
+### Part 4: decision-ready products
+
+Two products in a neutral house style, each marked **"Portfolio demonstration, not an official product"**, with no
+organisation's logo or layout ([`scripts/products.py`](scripts/products.py), [`src/vfm/products.py`](src/vfm/products.py)):
+
+- **A4 landscape map sheet** ([PDF](outputs/products/flood_map_sheet.pdf), [PNG preview](outputs/products/flood_map_sheet.png)):
+  the 31 October flood extent with the CEMS outline and built-up land, a locator inset, scale bar, north arrow, legend,
+  acquisition times, sources and licences, and a limitations box. Every number on it is read from the run outputs.
+- **One-page analyst brief** ([Markdown](outputs/products/analyst_brief.md), [PDF](outputs/products/analyst_brief.pdf)):
+  what the radar showed, what it missed and why, the key numbers with their uncertainty, how the water receded, and what
+  imagery would fill the gaps. The PDF is printed from the Markdown with a headless browser; no template from any agency.
+
+![A4 map sheet: flood extent from Sentinel-1 radar, 31 October 2024](outputs/products/flood_map_sheet.png)
 
 ## Quick start
 
