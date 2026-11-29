@@ -103,7 +103,7 @@ def cmd_map(cfg):
             "Event began 29 Oct 2024, 14:30 UTC (Copernicus EMS activation time).",
             f"Radar: Sentinel-1A, IW GRD, VV, relative orbit {k['orbit']} ({k['direction']}), "
             f"{k['post_utc']:%d %b %Y %H:%M} UTC ({post_local:%H:%M} local), {k['hours']:.1f} h after the event began; "
-            "the first pass to cover the whole area. Sentinel-1B was out of service in 2024.",
+            "the first pass over the area (Sentinel-1B was out of service in 2024).",
             "Baseline: median of the three previous passes of the same orbit, "
             + ", ".join(f"{b:%d %b}" for b in k["baseline"])
             + " 2024. Rice paddies compared with the same orbit on "
@@ -149,10 +149,10 @@ def cmd_map(cfg):
 
 
 BRIEF_CSS = """
-@page { size: A4; margin: 10mm 13mm 9mm 13mm; }
-body { font: 8.7pt/1.26 "Segoe UI", Arial, sans-serif; color: #191919; max-width: 184mm; margin: 0; }
+@page { size: A4; margin: 9mm 12mm 8mm 12mm; }
+body { font: 8.5pt/1.24 "Segoe UI", Arial, sans-serif; color: #191919; max-width: 186mm; margin: 0; }
 h1 { font-size: 13.5pt; margin: 0 0 1mm; }
-h2 { font-size: 10pt; margin: 2.4mm 0 0.8mm; border-bottom: 1px solid #cfcfcf; padding-bottom: 0.5mm; }
+h2 { font-size: 9.8pt; margin: 2mm 0 0.7mm; border-bottom: 1px solid #cfcfcf; padding-bottom: 0.5mm; }
 p, li { margin: 0 0 1.2mm; }
 ul { margin: 0 0 1mm 4.5mm; padding: 0; }
 table { border-collapse: collapse; font-size: 8pt; margin: 0.8mm 0 1.5mm; }
@@ -234,7 +234,7 @@ image time; it makes no statement about damage.</p>
 
 - **Image:** Sentinel-1A, relative orbit {k["orbit"]}, {k["post_utc"]:%d %b %Y %H:%M} UTC ({post_local:%H:%M} local),
   **{k["hours"]:.1f} h after the event began** (14:30 UTC, 29 Oct). It was the first radar pass to cover the whole area:
-  Sentinel-1B was out of service, so the usual 6-day revisit was 12 days.
+  Sentinel-1B was out of service, so each orbit repeated every 12 days rather than 6.
 - **Detected flood extent at image time: {k["flood_rice_ha"] + k["flood_other_ha"]:,.0f} ha**, of which
   {k["flood_rice_ha"]:,.0f} ha in rice paddies of the Albufera, {k["flood_other_ha"]:,.0f} ha elsewhere and only
   {k["flood_built_ha"]:,.0f} ha in built-up land. A further {k["seasonal_ha"]:,.0f} ha of paddy water also present on the
@@ -266,7 +266,8 @@ image time; it makes no statement about damage.</p>
 ## What would fill the gaps
 
 - **A radar pass within the first 24 hours.** None existed; the Copernicus EMS later tasked ICEYE (3 Nov, 01:51 UTC) and
-  COSMO-SkyMed (8 Nov). Spain's own PAZ or a commercial SAR constellation tasked on 30 October would have caught the peak.
+  COSMO-SkyMed (8 Nov). Spain's own PAZ or a commercial SAR constellation tasked on 30 October would have imaged
+  it much closer to the peak.
 - **Very-high-resolution optical imagery of the towns** (0.3 to 0.5 m), as CEMS obtained for 31 October, for standing water
   and traces between buildings, where radar is blind; then **aerial imagery** (CEMS used flights on 11 and 17 November) for
   grading.

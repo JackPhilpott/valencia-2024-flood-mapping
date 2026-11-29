@@ -14,10 +14,15 @@ This repository is a small, open-data sample of rapid flood mapping for that are
 1. maps the **flood extent visible in the first Sentinel-1 radar pass after the event** (31 October 2024,
    18:02 UTC), using rules fixed in advance, and scores it against the Copernicus Emergency Management Service
    (CEMS) delineations, by stratum (built-up, rice paddies, other land);
-2. checks two **openly licensed, pretrained building-extraction models** against Catastro footprints on the national
+2. follows the **recession** through every later pass to 13 November with the same rules (6,657 ha down to 1,921 ha),
+   validated only for the first pass;
+3. checks two **openly licensed, pretrained building-extraction models** against Catastro footprints on the national
    PNOA orthophoto, with a calibration box and a test box: off the shelf they undercount buildings in these towns by
-   about three quarters, and the README says why and what would fix it;
-3. builds a **static web map** (Leaflet, before/after swipe) for embedding in a website.
+   about three quarters, and the README says why and what would fix it; a time-boxed **fine-tuning test** on Catastro
+   labels made the test box worse, and is reported as such;
+4. builds a **static web map** (Leaflet, before/after swipe) for embedding in a website;
+5. produces two **decision-ready products** in a neutral style, an A4 map sheet and a one-page analyst brief, each
+   marked as a portfolio demonstration.
 
 Results describe flood extent and building exposure **at image time**. They are not a damage assessment.
 
@@ -305,7 +310,8 @@ the data show them:
 **What would fix it.** Fine-tuning either model on local labels: Catastro's INSPIRE buildings service provides
 footprints free for the whole country, so a training set for Valencian towns costs nothing but compute, and the
 result would need expert checking against the orthophoto, as in operational practice. Until then an off-the-shelf
-model is not a usable building count here. Fine-tuning is outside this repository's scope.
+model is not a usable building count here. A time-boxed fine-tuning test is reported below; a full attempt is out of
+this repository's scope.
 
 **Buildings in the flood extents** ([`outputs/phase2_test_exposure.csv`](outputs/phase2_test_exposure.csv)). In the
 Sollana box the Sentinel-1 extent is 45.6 ha; the CEMS "Flooded area" there, all of it drawn from the Sentinel-2
@@ -361,8 +367,9 @@ checkpoints every epoch, the checkpoint with the best validation IoU selected, a
 Catastro is used as labels under its INSPIRE licence (own use and transformed products); the weights and every
 Catastro-derived raster stay out of the repository.
 
-Training ran 7 epochs in 110 minutes before the deadline (no improvement for 5 epochs after epoch 6); validation IoU of the
-building class on the held-out tiles of the three boxes went from 0.210 for the off-the-shelf model to 0.326 at epoch 1, then fell back to 0.12-0.27 while the training loss kept falling
+Training ran 7 epochs in 110 minutes; early stopping ended it after epoch 6, five epochs after the best validation IoU
+at epoch 1. On the held-out tiles of the three boxes, the IoU of the building class went from 0.210 for the
+off-the-shelf model to 0.326 at epoch 1, then fell back to 0.12-0.27 while the training loss kept falling
 ([`outputs/finetune_log.csv`](outputs/finetune_log.csv)). On Sollana, scored once at probability 0.5
 ([`outputs/finetune_test.json`](outputs/finetune_test.json)):
 
@@ -476,7 +483,7 @@ CI runs ruff, pytest and the Docker build on every push and pull request, with n
 | CORINE Land Cover 2018 | rice stratum, land cover of errors | © European Union, Copernicus Land Monitoring Service 2018, EEA |
 | HydroSHEDS 3″ void-filled DEM (Lehner, Verdin & Jarvis 2008) | slope mask | HydroSHEDS v1 licence: free for non-commercial and commercial use, with citation |
 | IGN municipal boundaries (BDDAE, INSPIRE WFS) | study area | CC BY 4.0. Obra derivada de BDDAE CC-BY 4.0 ign.es (`data/` holds simplified copies) |
-| PNOA máxima actualidad, flown June 2024, 25 cm | model input | CC BY 4.0. Obra derivada de PNOA 2024 CC-BY 4.0 scne.es |
+| PNOA máxima actualidad, 25 cm, flown May 2024 over Pinedo and June 2024 over Sollana and the two other training boxes | model input | CC BY 4.0. Obra derivada de PNOA 2024 CC-BY 4.0 scne.es |
 | Catastro INSPIRE buildings | model validation | Dirección General del Catastro, INSPIRE licence (2016): own use and transformed value-added products only. The original footprints are downloaded by script and **not** committed or shown on the web page; only counts, scores and comparison figures are published |
 | geoai `building_footprints_usa.pth` | building model | MIT. Its training data is not documented by the authors (their training example uses NAIP RGB) |
 | OpenStreetMap tiles | web basemap | © OpenStreetMap contributors; OSM tile usage policy |
@@ -501,7 +508,8 @@ CI runs ruff, pytest and the Docker build on every push and pull request, with n
 - **The fine-tuning experiment** used 144 training tiles from three coastal boxes and was stopped by its own early-stopping
   rule after 7 epochs; its result is specific to that small, unrepresentative training set, as the README says.
 
-**Earth Engine cost.** 0.277 EECU-hours measured with `ee.profilePrinting` for every request
+**Earth Engine cost.** 0.547 EECU-hours in all (0.277 for Part 1, 0.271 for the recession series), measured with
+`ee.profilePrinting` for every request
 ([`outputs/ee_cost_log.csv`](outputs/ee_cost_log.csv)), against a cap of 3. A few small metadata queries made
 while setting up were not profiled.
 

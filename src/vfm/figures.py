@@ -337,19 +337,24 @@ def recession_lines(out_png: Path, table, onset, facets: list[tuple[str, str]], 
         ax.scatter(
             d.loc[~full, "time"], d.loc[~full, "flood_ha"], s=46, facecolor="white", edgecolor=FLOOD_BLUE, linewidth=1.8, zorder=3
         )
+        prev_t, below = None, False
         for _, r in d.iterrows():
-            label = (
-                f"{r['flood_ha']:,.0f}" if r["observed_share"] >= 0.95 else f"{r['flood_ha']:,.0f}\n({r['observed_share']:.0%})"
-            )
+            close = prev_t is not None and (r["time"] - prev_t) <= pd.Timedelta(days=2)
+            below = (not below) if close else False
+            if r["observed_share"] >= 0.95:
+                label = f"{r['flood_ha']:,.0f}"
+            else:
+                label = f"{r['flood_ha']:,.0f}\n({r['observed_share']:.0%})"
             ax.annotate(
                 label,
                 (r["time"], r["flood_ha"]),
                 textcoords="offset points",
-                xytext=(0, 9),
+                xytext=(0, -14 if below else 9),
                 ha="center",
                 fontsize=7.5,
                 color=TEXT,
             )
+            prev_t = r["time"]
         ax.axvline(onset, color=TEXT_2, linestyle=":", linewidth=1)
         ax.set_title(title, fontsize=10, color=TEXT, loc="left")
         ax.set_ylim(0, max(d["flood_ha"].max() * 1.3, 1))

@@ -2,7 +2,7 @@
 
 # Valencia floods of 29 October 2024: what Sentinel-1 radar showed on 31 October
 
-<p class="meta">Analyst brief, prepared 28 November 2026 by Jack Philpott as independent portfolio work. Area: L'Horta Sud,
+<p class="meta">Analyst brief, prepared 29 November 2026 by Jack Philpott as independent portfolio work. Area: L'Horta Sud,
 the Albufera and the lower Magro (29 municipalities, 793.8 km²). At least 232 people died in the floods, according to the
 official count of the judge leading the court investigation (Ara, September 2026). This brief describes flood extent at
 image time; it makes no statement about damage.</p>
@@ -11,7 +11,7 @@ image time; it makes no statement about damage.</p>
 
 - **Image:** Sentinel-1A, relative orbit 103, 31 Oct 2024 18:02 UTC (19:02 local),
   **51.5 h after the event began** (14:30 UTC, 29 Oct). It was the first radar pass to cover the whole area:
-  Sentinel-1B was out of service, so the usual 6-day revisit was 12 days.
+  Sentinel-1B was out of service, so each orbit repeated every 12 days rather than 6.
 - **Detected flood extent at image time: 6,657 ha**, of which
   6,418 ha in rice paddies of the Albufera, 239 ha elsewhere and only
   18 ha in built-up land. A further 2,904 ha of paddy water also present on the
@@ -60,7 +60,8 @@ Every Sentinel-1 pass to mid-November, with the same rules. Only the first pass 
 ## What would fill the gaps
 
 - **A radar pass within the first 24 hours.** None existed; the Copernicus EMS later tasked ICEYE (3 Nov, 01:51 UTC) and
-  COSMO-SkyMed (8 Nov). Spain's own PAZ or a commercial SAR constellation tasked on 30 October would have caught the peak.
+  COSMO-SkyMed (8 Nov). Spain's own PAZ or a commercial SAR constellation tasked on 30 October would have imaged
+  it much closer to the peak.
 - **Very-high-resolution optical imagery of the towns** (0.3 to 0.5 m), as CEMS obtained for 31 October, for standing water
   and traces between buildings, where radar is blind; then **aerial imagery** (CEMS used flights on 11 and 17 November) for
   grading.

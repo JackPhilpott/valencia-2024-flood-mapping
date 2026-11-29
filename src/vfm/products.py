@@ -60,7 +60,7 @@ def _box(ax, x, y, w, h, title, lines, fontsize=7.2, title_size=8.2):
     ax.text(x + 0.008, y + h - 0.012, title, transform=ax.transAxes, fontsize=title_size, fontweight="bold", va="top", color=TEXT)
     body = []
     for line in lines:
-        body.extend(textwrap.wrap(line, width=max(20, int(w * 11.69 * 72 / (fontsize * 0.52)))) or [""])
+        body.extend(textwrap.wrap(line, width=max(20, int(w * 11.69 * 72 / (fontsize * 0.62)))) or [""])
     ax.text(
         x + 0.008,
         y + h - 0.04,
@@ -69,7 +69,7 @@ def _box(ax, x, y, w, h, title, lines, fontsize=7.2, title_size=8.2):
         fontsize=fontsize,
         va="top",
         color=TEXT,
-        linespacing=1.25,
+        linespacing=1.15,
     )
 
 
@@ -201,9 +201,9 @@ def map_sheet(
     # Text panels.
     tx = fig.add_axes([0, 0, 1, 1])
     tx.axis("off")
-    _box(tx, px, 0.47, pw, 0.255, "Imagery and timing", meta["timing"], fontsize=6.8)
-    _box(tx, px, 0.265, pw, 0.195, "Sources and licences", meta["sources"], fontsize=6.4)
-    _box(tx, px, 0.06, pw, 0.195, "Limitations", meta["limitations"], fontsize=6.8)
+    _box(tx, px, 0.455, pw, 0.27, "Imagery and timing", meta["timing"], fontsize=6.2)
+    _box(tx, px, 0.255, pw, 0.19, "Sources and licences", meta["sources"], fontsize=6.0)
+    _box(tx, px, 0.06, pw, 0.185, "Limitations", meta["limitations"], fontsize=6.2)
 
     fig.text(0.02, 0.03, f"{meta['footer']} Sheet produced {meta['produced']}.", fontsize=7, color=TEXT_2, va="center")
     fig.text(0.98, 0.012, DISCLAIMER, fontsize=7, color="#8a1c1c", ha="right", va="center")
