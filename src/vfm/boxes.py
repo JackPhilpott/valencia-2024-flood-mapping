@@ -23,20 +23,25 @@ def best_mixed_window(
     step: int,
     away_from: tuple[float, float] | None = None,
     min_dist_px: float = 0.0,
+    exclusions: list[tuple[tuple[float, float], float]] | None = None,
 ) -> tuple[int, int, float, float]:
     """Top-left (row, col) of the window, fully inside the area, that maximises min(flood share, built-up share).
 
-    With away_from=(row, col), windows whose centre is closer than min_dist_px to that point are left out.
+    With away_from=(row, col), windows whose centre is closer than min_dist_px to that point are left out; so are
+    windows closer than d to each (row, col) in exclusions=[((row, col), d), ...].
     Ties go to the larger flood share, then to the first window in row-major order.
     """
     n = size * size
     f = window_sums(flood, size, step) / n
     b = window_sums(built_up, size, step) / n
     ok = window_sums(inside, size, step) == n
+    rows = np.arange(f.shape[0])[:, None] * step + size / 2
+    cols = np.arange(f.shape[1])[None, :] * step + size / 2
+    rules = list(exclusions or [])
     if away_from is not None:
-        rows = np.arange(f.shape[0])[:, None] * step + size / 2
-        cols = np.arange(f.shape[1])[None, :] * step + size / 2
-        ok &= np.hypot(rows - away_from[0], cols - away_from[1]) >= min_dist_px
+        rules.append((away_from, min_dist_px))
+    for (r0, c0), d in rules:
+        ok &= np.hypot(rows - r0, cols - c0) >= d
     score = np.where(ok, np.minimum(f, b), -1.0)
     best = score.max()
     if best < 0:

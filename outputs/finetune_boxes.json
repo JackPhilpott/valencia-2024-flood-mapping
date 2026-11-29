@@ -1,0 +1,46 @@
+[
+  {
+    "name": "pinedo",
+    "bounds_epsg25830": [
+      728210,
+      4366160,
+      729410,
+      4367360
+    ],
+    "role": "calibration box of Part 2"
+  },
+  {
+    "name": "extra1",
+    "bounds_epsg25830": [
+      733110,
+      4351460,
+      734310,
+      4352660
+    ],
+    "centre_lonlat": [
+      -0.29026,
+      39.2864
+    ],
+    "flood_share": 0.1733,
+    "built_up_share": 0.1913,
+    "role": "training box by the fixed rule",
+    "pnoa_flight_year_month": "2024-06"
+  },
+  {
+    "name": "extra2",
+    "bounds_epsg25830": [
+      735010,
+      4347460,
+      736210,
+      4348660
+    ],
+    "centre_lonlat": [
+      -0.26965,
+      39.24988
+    ],
+    "flood_share": 0.1435,
+    "built_up_share": 0.1432,
+    "role": "training box by the fixed rule",
+    "pnoa_flight_year_month": "2024-06"
+  }
+]

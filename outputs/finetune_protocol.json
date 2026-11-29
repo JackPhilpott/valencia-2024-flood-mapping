@@ -1,0 +1,22 @@
+{
+  "protocol": {
+    "written_utc": "2026-11-28T00:20:00",
+    "model": "UNet++ with EfficientNet-B4 encoder, initialised from giswqs/whu-building-unetplusplus-efficientnet-b4 (Apache-2.0)",
+    "resolution_m": 0.3,
+    "tile_px": 512,
+    "tile_overlap": 0,
+    "boxes": "outputs/finetune_boxes.json: Pinedo plus two boxes by the Part 2 window rule, each >= 5 km from Sollana and >= 2 box widths from the others; Sollana is never used for training or validation",
+    "labels": "Catastro INSPIRE building footprints rasterised on the 0.3 m image grid (pixel centre inside = 1); kept in cache/ and never published",
+    "split": "within each box, tiles whose top edge lies in the bottom 25% of the box are validation, the rest training",
+    "augmentation": "one of the 8 flips/rotations, drawn at random for each training tile at each epoch",
+    "optimiser": "AdamW, lr 1e-4 for decoder and head, 1e-5 for the encoder, weight decay 1e-4; cross-entropy loss; batch 2 with gradient accumulation 2",
+    "epochs": "up to 20; stop after 5 epochs without validation improvement, or at deadline_utc",
+    "selection": "the checkpoint with the highest validation pixel IoU of the building class at probability 0.5",
+    "deadline_utc": "2026-11-28T06:15:00",
+    "test": "Sollana scored once with the selected checkpoint at 0.3 m and probability 0.5 (polygons under 20 m2 dropped): object F1 at IoU >= 0.5, pixel IoU, and exposure; the off-the-shelf WHU model at the same setting beside it",
+    "seed": 0,
+    "compute": "CPU only"
+  },
+  "hash": "5fc3dfb024fcb6bcb10d75b0ac645628e947edcaa820f856d3751413aa2690e7",
+  "recorded_utc": "2026-11-27T23:59:18Z"
+}

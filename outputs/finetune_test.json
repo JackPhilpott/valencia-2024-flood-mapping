@@ -1,0 +1,38 @@
+{
+  "protocol_hash": "5fc3dfb024fcb6bcb10d75b0ac645628e947edcaa820f856d3751413aa2690e7",
+  "training": {
+    "best_val_iou": 0.32567778984373563,
+    "stopped": "no improvement for 5 epochs after epoch 6",
+    "protocol_hash": "5fc3dfb024fcb6bcb10d75b0ac645628e947edcaa820f856d3751413aa2690e7",
+    "train_tiles": 144,
+    "val_tiles": 48
+  },
+  "scores": {
+    "off-the-shelf WHU UNet++, 0.3 m, 0.5": {
+      "model_buildings": 94,
+      "catastro_buildings": 190,
+      "matched": 19,
+      "object_precision": 0.20212765957446807,
+      "object_recall": 0.1,
+      "object_f1": 0.13380281690140847,
+      "pixel_iou": 0.43479097407561235,
+      "pixel_precision": 0.8633991548670643,
+      "pixel_recall": 0.46690945172930226,
+      "pixel_pred_m2": 54636.375,
+      "pixel_ref_m2": 101032.4375
+    },
+    "fine-tuned on Catastro (Pinedo + 2 boxes), 0.3 m, 0.5": {
+      "model_buildings": 182,
+      "catastro_buildings": 190,
+      "matched": 11,
+      "object_precision": 0.06043956043956044,
+      "object_recall": 0.05789473684210526,
+      "object_f1": 0.05913978494623656,
+      "pixel_iou": 0.326369614255833,
+      "pixel_precision": 0.9107312345431455,
+      "pixel_recall": 0.33715533192000835,
+      "pixel_pred_m2": 37402.5,
+      "pixel_ref_m2": 101032.4375
+    }
+  }
+}

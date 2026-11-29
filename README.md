@@ -172,9 +172,19 @@ fixed. They are reported here next to the pre-fixed scores and change none of th
 ### How the water receded (added after validation)
 
 Every Sentinel-1 pass over the area from the event to mid-November, run with the same fixed rules: the same pre-event
-baseline for each orbit, the same thresholds and masks, and the same comparison with the bracketing 2023 passes for the
-paddies. **Only the 31 October pass is validated**; the others are the same method applied later, with no reference.
-Each pass covers the whole study area (99.9% or more observed), as the downloaded data show.
+baseline for each orbit, the same thresholds and masks, and the rice rule applied **to each pass with its own dates**.
+**Only the 31 October pass is validated**; the others are the same method applied later, with no reference. Each pass
+covers the whole study area (99.9% or more observed), as the downloaded data show.
+
+*How the rice rule follows the calendar.* The Albufera paddies are deliberately flooded through November, so water that
+"stays" in a later pass may simply be the paddies' normal state for that week. For every pass the method takes the two
+passes of the same orbit in 2023 that bracket the same calendar date and flags the paddy pixels that were water then
+too: 25 Oct and 6 Nov 2023 for the 31 Oct pass; 26 Oct and 7 Nov for 1 Nov; 31 Oct and 12 Nov for 6 Nov; 1 and 13 Nov
+for 7 Nov; 6 and 18 Nov for 12 Nov; 7 and 19 Nov for 13 Nov ([`outputs/recession_plan.json`](outputs/recession_plan.json)).
+The area removed as seasonal grows accordingly, from 2,904 ha on 31 Oct to 3,996 ha on 12 Nov and 3,950 ha on 13 Nov
+(last column of the table), while the paddy area kept as event flood falls from 6,418 ha to 1,790 ha. The remaining
+paddy flood is water present in 2024 but not at the same point of the 2023 season; where the 2024 flood reached paddies
+that the farmers would have flooded anyway by that date, it is removed, so the later paddy figures are floors.
 
 | Pass (UTC) | Orbit | Days after | Flooded, all strata (ha) | Rice paddies (ha) | Other non-urban (ha) | Built-up (ha) | Paddy water also seen in 2023, left out (ha) |
 | :- | -: | -: | -: | -: | -: | -: | -: |
@@ -190,12 +200,10 @@ Each pass covers the whole study area (99.9% or more observed), as the downloade
 ![One panel per pass: the flood classes on each date](outputs/recession_maps.png)
 
 The detected extent falls from 6,657 ha two days after the event to 1,921 ha after fifteen, almost all of it in the
-Albufera paddies; outside the paddies it falls from 238 ha to 131 ha. Two cautions. Ascending evening passes (orbits 103,
-30) and descending morning passes (110, 8) look at the ground from opposite sides, so small differences between
-consecutive passes are partly geometry. And the paddies' own autumn flooding starts in November: the "also seen in 2023"
-area that the rule removes grows from 2,904 ha to 3,950 ha,
-so by mid-November the rule is removing water that is both seasonal and still there, and the event extent in the
-paddies is a floor. [`outputs/recession_series.csv`](outputs/recession_series.csv) has every number.
+Albufera paddies; outside the paddies it falls from 238 ha to 131 ha, and that part does not depend on the rice rule.
+One more caution: ascending evening passes (orbits 103, 30) and descending morning passes (110, 8) look at the ground
+from opposite sides, so small differences between consecutive passes are partly geometry.
+[`outputs/recession_series.csv`](outputs/recession_series.csv) has every number.
 
 ### Part 2: buildings, a calibration box and a test box
 
@@ -341,6 +349,52 @@ less than a hectare.
 
 ![Calibration box at Pinedo and test box at Sollana: PNOA orthophotos with Catastro footprints, model buildings, the Sentinel-1 flood extent and the CEMS outline](outputs/phase2_buildings.jpg)
 
+### Fine-tuning the WHU model on Catastro footprints (added overnight, time-boxed)
+
+The reviewer asked whether local labels would rescue the better pixel model. The protocol was written and hashed
+before training ([`outputs/finetune_protocol.json`](outputs/finetune_protocol.json), recorded 2026-11-27T23:59:18Z):
+the WHU UNet++ fine-tuned on CPU on Catastro footprints rasterised at 0.3 m over three boxes at least 5 km from
+Sollana (Pinedo and two more by the same window rule, both on the coast near Sueca and Cullera at 39.286° N and
+39.250° N), 144 training and 48
+validation tiles of 512 px (the bottom quarter of each box held out), flips and rotations, AdamW with cross-entropy,
+checkpoints every epoch, the checkpoint with the best validation IoU selected, and **Sollana scored once at the end**.
+Catastro is used as labels under its INSPIRE licence (own use and transformed products); the weights and every
+Catastro-derived raster stay out of the repository.
+
+Training ran 7 epochs in 110 minutes before the deadline (no improvement for 5 epochs after epoch 6); validation IoU of the
+building class on the held-out tiles of the three boxes went from 0.210 for the off-the-shelf model to 0.326 at epoch 1, then fell back to 0.12-0.27 while the training loss kept falling
+([`outputs/finetune_log.csv`](outputs/finetune_log.csv)). On Sollana, scored once at probability 0.5
+([`outputs/finetune_test.json`](outputs/finetune_test.json)):
+
+| Sollana test box, 190 Catastro buildings | Off-the-shelf WHU UNet++ (0.3 m, 0.5) | Fine-tuned (0.3 m, 0.5) |
+| :- | -: | -: |
+| Buildings found | 94 | 182 |
+| Matched (IoU ≥ 0.5) | 19 | 11 |
+| Object precision | 0.202 | 0.060 |
+| Object recall | 0.100 | 0.058 |
+| Object F1 | 0.134 | 0.059 |
+| Pixel IoU | 0.435 | 0.326 |
+| Pixel recall | 0.467 | 0.337 |
+
+Buildings touching each flood extent (Catastro / off-the-shelf / fine-tuned): Sentinel-1 extent 0 / 0 / 0;
+CEMS standing water 9 / 1 / 5; CEMS water or trace 23 / 10 / 27
+([`outputs/finetune_test_exposure.csv`](outputs/finetune_test_exposure.csv)).
+
+**Verdict: it did not help, and on the test box it hurt.** The fine-tuned model learnt the three coastal boxes: on
+their held-out tiles its IoU rose from 0.210 to 0.326 after a single epoch, and every later epoch was worse, the sign of
+overfitting to 144 tiles. On Sollana, an inland town it had not seen, it lost ground on every measure: pixel IoU 0.435
+to 0.326, object F1 0.134 to 0.059, and 182 polygons instead of 94 because it broke roofs into fragments (the fragments
+also inflate the exposure counts: 27 "buildings" in CEMS water or traces against Catastro's 23). The early peak at
+epoch 1 says the labels do carry signal, and the fall afterwards says three boxes are not enough to hold it. What a real
+attempt would need: a training area tens of times larger and spread over settlement types (inland towns, industrial
+estates, scattered farm buildings, not three coastal windows picked by a flood rule), which Catastro can supply for the
+whole province at no cost; validation on a held-out town rather than on tile rows inside the training boxes, which
+overstated the gain here; a gentler schedule (encoder frozen at first, lower learning rate, early stopping on that
+held-out town); an instance-aware step for terraces, where one roof is many cadastral buildings; and expert checking of
+the result before any count is used. The weights and the Catastro rasters stay in `cache/`; only these metrics are
+published ([`outputs/finetune_val_baseline.json`](outputs/finetune_val_baseline.json) holds the baseline IoU, computed
+after training on the same validation tiles).
+
 ### Part 3: the web map
 
 [`scripts/phase3.py`](scripts/phase3.py) writes [`docs/`](docs/), ready for GitHub Pages: `index.html` (Leaflet and the vector layers
@@ -390,9 +444,13 @@ python scripts/phase1.py validate      # checks the recorded rules hash first
 python scripts/phase1.py summary
 python scripts/phase1.py diagnose
 python scripts/phase1.py figure
+for s in recession-plan recession-fetch recession-detect recession-figure; do python scripts/phase1.py $s; done
 pip install -r requirements-model.txt  # CPU PyTorch and segmentation-models-pytorch, Part 2 only
 for s in box pnoa catastro model validate; do python scripts/phase2.py $s; done          # first round
 for s in box fetch prereg run score test figure posthoc; do python scripts/phase2_calibrate.py $s; done   # second round
+for s in boxes fetch protocol train test readme; do python scripts/finetune.py $s; done   # fine-tuning experiment (CPU, hours)
+python scripts/products.py map          # A4 map sheet, PDF and PNG
+python scripts/products.py brief        # analyst brief, Markdown and PDF (the PDF needs Edge or Chrome)
 python scripts/phase3.py build
 python scripts/phase3.py screenshot    # needs Edge or Chrome
 ```
@@ -440,6 +498,8 @@ CI runs ruff, pytest and the Docker build on every push and pull request, with n
   set in advance, not tuned to this event.
 - **The building models** were run off the shelf, chosen on one 1.44 km² box and tested on another; the scores
   hold for those boxes. Catastro records some buildings that are not visible on the 2024 orthophotos.
+- **The fine-tuning experiment** used 144 training tiles from three coastal boxes and was stopped by its own early-stopping
+  rule after 7 epochs; its result is specific to that small, unrepresentative training set, as the README says.
 
 **Earth Engine cost.** 0.277 EECU-hours measured with `ee.profilePrinting` for every request
 ([`outputs/ee_cost_log.csv`](outputs/ee_cost_log.csv)), against a cap of 3. A few small metadata queries made

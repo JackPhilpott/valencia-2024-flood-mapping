@@ -1,0 +1,19 @@
+extent,source,rule,buildings,in_extent,footprint_m2
+Sentinel-1 flood extent (31 Oct 18:02 UTC),"off-the-shelf WHU UNet++, 0.3 m, 0.5",touches,94,0,0.0
+Sentinel-1 flood extent (31 Oct 18:02 UTC),"off-the-shelf WHU UNet++, 0.3 m, 0.5",within 10 m,94,0,0.0
+"CEMS 'Flooded area' (Sentinel-2, 31 Oct 10:51 UTC)","off-the-shelf WHU UNet++, 0.3 m, 0.5",touches,94,1,142.0
+"CEMS 'Flooded area' (Sentinel-2, 31 Oct 10:51 UTC)","off-the-shelf WHU UNet++, 0.3 m, 0.5",within 10 m,94,3,276.8
+CEMS 'Flooded area' or 'Flood trace',"off-the-shelf WHU UNet++, 0.3 m, 0.5",touches,94,10,11012.4
+CEMS 'Flooded area' or 'Flood trace',"off-the-shelf WHU UNet++, 0.3 m, 0.5",within 10 m,94,17,23402.9
+Sentinel-1 flood extent (31 Oct 18:02 UTC),"fine-tuned on Catastro (Pinedo + 2 boxes), 0.3 m, 0.5",touches,182,0,0.0
+Sentinel-1 flood extent (31 Oct 18:02 UTC),"fine-tuned on Catastro (Pinedo + 2 boxes), 0.3 m, 0.5",within 10 m,182,0,0.0
+"CEMS 'Flooded area' (Sentinel-2, 31 Oct 10:51 UTC)","fine-tuned on Catastro (Pinedo + 2 boxes), 0.3 m, 0.5",touches,182,5,929.2
+"CEMS 'Flooded area' (Sentinel-2, 31 Oct 10:51 UTC)","fine-tuned on Catastro (Pinedo + 2 boxes), 0.3 m, 0.5",within 10 m,182,8,1196.4
+CEMS 'Flooded area' or 'Flood trace',"fine-tuned on Catastro (Pinedo + 2 boxes), 0.3 m, 0.5",touches,182,27,6512.5
+CEMS 'Flooded area' or 'Flood trace',"fine-tuned on Catastro (Pinedo + 2 boxes), 0.3 m, 0.5",within 10 m,182,35,9094.7
+Sentinel-1 flood extent (31 Oct 18:02 UTC),Catastro,touches,190,0,0.0
+Sentinel-1 flood extent (31 Oct 18:02 UTC),Catastro,within 10 m,190,0,0.0
+"CEMS 'Flooded area' (Sentinel-2, 31 Oct 10:51 UTC)",Catastro,touches,190,9,10241.4
+"CEMS 'Flooded area' (Sentinel-2, 31 Oct 10:51 UTC)",Catastro,within 10 m,190,10,10394.3
+CEMS 'Flooded area' or 'Flood trace',Catastro,touches,190,23,31152.7
+CEMS 'Flooded area' or 'Flood trace',Catastro,within 10 m,190,29,41104.5

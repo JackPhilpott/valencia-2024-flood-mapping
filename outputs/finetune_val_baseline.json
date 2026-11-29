@@ -1,0 +1,6 @@
+{
+  "off_the_shelf_val_iou": 0.2102,
+  "selected_checkpoint_val_iou": 0.3257,
+  "val_tiles": 48,
+  "note": "computed after training on the same validation tiles; the off-the-shelf value is the missing epoch -1"
+}

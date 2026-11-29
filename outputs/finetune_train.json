@@ -1,0 +1,7 @@
+{
+  "best_val_iou": 0.32567778984373563,
+  "stopped": "no improvement for 5 epochs after epoch 6",
+  "protocol_hash": "5fc3dfb024fcb6bcb10d75b0ac645628e947edcaa820f856d3751413aa2690e7",
+  "train_tiles": 144,
+  "val_tiles": 48
+}
